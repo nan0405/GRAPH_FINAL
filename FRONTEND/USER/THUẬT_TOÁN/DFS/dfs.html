@@ -142,31 +142,31 @@
 
                     <div id="stateT" class="state-item"></div>
                     <div id="stateQ" class="state-item"></div>
-                    <div id="stateH" class="state-item"></div>
+                    <!-- <div id="stateH" class="state-item"></div> -->
                 </div>
             </div>
+
+
 
             <div id="pseudocode-panel">
                 <h3>PSEUDOCODE – DFS (STACK)</h3>
                 <pre>
-                    <span data-pc="init-open">Bước 1: Khởi tạo Open = [s], Close = [ ]</span>
-                    <span data-pc="loop">Bước 2: Lặp cho đến khi Open rỗng:</span>
-                    <span data-pc="pop">    2.1 Lấy đỉnh A ở đầu Open ra</span>
-                    <span data-pc="check">    2.2 Nếu A chưa được duyệt</span>
-                    <span data-pc="add-close">        Thêm A vào Close, đánh dấu A đã được duyệt</span>
-                    <span data-pc="neighbors">        Xét các đỉnh P kề A</span>
-                    <span data-pc="push">        Nếu P chưa được xét → Thêm P vào đầu Open</span>
-
-                    <span data-pc="result">Bước 3: Xuất tập đỉnh trong Close</span>
+                    <span data-pc="init">Bước 1: Khởi tạo L = [ ], S = [a], Pre[a] = None</span>
+                    <span data-pc="loop">Bước 2: while S ≠ rỗng do</span>
+                    {
+                        <span data-pc="pop">2.1: x = pop(S)</span>
+                        <span data-pc="check">2.2: nếu x ∉ L</span>
+                        {
+                            <span data-pc="add">Duyệt x: thêm x vào L</span>
+                            <span data-pc="neighbors">Xét các đỉnh y kề x chưa duyệt</span>
+                            <span data-pc="push">Thêm y vào S và đặt Pre[y] = x</span>
+                        }
+                        <span data-pc="break">2.3: nếu L chứa đủ các đỉnh thì dừng</span>
+                    }
+                    <span data-pc="result">Bước 3: Xuất danh sách L</span>
                 </pre>
             </div>
-
-
         </div>
-
-
-
-
     </div>
 
 

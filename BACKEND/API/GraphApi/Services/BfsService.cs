@@ -5,27 +5,8 @@ using System.Linq;
 
 namespace GraphApi.Services;
 
-// ============================================================
-//  BfsService — Breadth-First Search with step-by-step recording
-//
-//  Khác biệt cốt lõi so với DFS:
-//    DFS  →  Open là Stack  (LIFO) → đi sâu vào một nhánh trước
-//    BFS  →  Open là Queue  (FIFO) → duyệt hết một lớp trước khi sang lớp kế
-//
-//  Quy tắc vàng của BFS:
-//    Đánh dấu visited ngay khi ENQUEUE — không phải khi dequeue.
-//    → Đảm bảo mỗi đỉnh chỉ được enqueue đúng một lần.
-//
-//  Architecture (3 clear layers):
-//    1. Algorithm Logic  — Run(), ProcessNode(), ExpandNeighbors()
-//    2. Step Recording   — RecordXxx() helpers
-//    3. State Formatting — FormatXxx() helpers
-// ============================================================
 public class BfsService
 {
-    // ──────────────────────────────────────────────
-    // Graph store
-    // ──────────────────────────────────────────────
     private readonly Dictionary<Guid, GraphRequest> _graphs = new();
 
     public void CreateGraphWithId(Guid id, GraphRequest request) => _graphs[id] = request;
@@ -37,9 +18,6 @@ public class BfsService
         return id;
     }
 
-    // ──────────────────────────────────────────────
-    // Runtime state shared across helper methods
-    // ──────────────────────────────────────────────
     private List<StepDto> _steps = new();
     private HashSet<string> _visited = new(); // Close: đánh dấu ngay khi enqueue
     private Queue<string> _queue = new(); // Open: BFS dùng Queue (FIFO)
@@ -50,9 +28,6 @@ public class BfsService
     private string _startNode = "";
     private int _step = 0;
 
-    // ============================================================
-    //  ENTRY POINT
-    // ============================================================
     public List<StepDto> Run(Guid id, string start)
     {
         if (!_graphs.TryGetValue(id, out var graph))
@@ -71,11 +46,6 @@ public class BfsService
         return _steps;
     }
 
-    // ============================================================
-    //  LAYER 1 — ALGORITHM LOGIC
-    // ============================================================
-
-    /// <summary>Reset and populate all runtime state before the main loop.</summary>
     private void InitializeState(GraphRequest graph, string start)
     {
         _steps = new();
@@ -90,15 +60,9 @@ public class BfsService
 
         foreach (var node in graph.Nodes) _parent[node] = "None";
 
-        // Quy tắc vàng BFS: visited + enqueue đồng thời, ngay từ đầu
-        // _visited.Add(start);
         _queue.Enqueue(start);
     }
 
-    /// <summary>
-    /// Build an undirected adjacency list from _allEdges.
-    /// Called per-node (stateless, safe for typical graph sizes).
-    /// </summary>
     private Dictionary<string, List<string>> BuildAdjacencyList()
     {
         var adj = _parent.Keys.ToDictionary(n => n, _ => new List<string>());
@@ -121,23 +85,30 @@ public class BfsService
     /// vì đã đảm bảo lúc enqueue.
     /// </summary>
     private void ProcessNode(string node)
+{
+    int subStep = 1;
+
+    RecordDequeue(node, ref subStep);
+
+    // 2.2: nếu x ∉ L
+    RecordCheck(node, ref subStep);
+
+    if (!_visited.Contains(node))
     {
-        if (_visited.Contains(node))
-            return; // tránh xử lý trùng nếu có enqueue trùng
-
-        int subStep = 1;
-
-        RecordDequeue(node, ref subStep);
-
-        // ✅ Close.Add tại đây (kể cả đỉnh bắt đầu)
         _visited.Add(node);
-        RecordMarkVisited(node, ref subStep);
-
-        // Ghi nhận thứ tự duyệt
         _traversalOrder.Add(node);
+        RecordVisit(node, ref subStep);
+
+        // 2.3: nếu đủ thì break
+        if (_visited.Count == _parent.Count)
+        {
+            RecordBreak(ref subStep);
+            return;
+        }
 
         ExpandNeighbors(node, ref subStep);
     }
+}
 
     /// <summary>
     /// Refresh active edges (H), announce neighbor list,
@@ -168,7 +139,7 @@ public class BfsService
         {
             RecordStep($"{_step}.{subStep++}",
                 pseudo: $"'{node}' không còn đỉnh kề chưa thăm → Tiếp tục lấy đỉnh tiếp theo trong Open",
-                explain: $"Đỉnh '{node}' đã được mở rộng hoàn toàn — " +
+                explain: $"Đỉnh '{node}' đã được mở rộng hoàn toàn " +
                          $"tất cả các đỉnh kề hoặc đã được thăm hoặc đã ở trong Open. " +
                          $"BFS sẽ lấy đỉnh tiếp theo ra khỏi đầu hàng đợi để tiếp tục duyệt theo lớp.");
             return;
@@ -188,89 +159,82 @@ public class BfsService
         }
     }
 
-    /// <summary>
-    /// Set parent → đánh dấu visited → enqueue.
-    /// Ba bước này phải thực hiện theo đúng thứ tự này.
-    /// Visited set TRƯỚC enqueue để chặn các đỉnh kề khác enqueue lại cùng đỉnh.
-    /// </summary>
     private void EnqueueNeighbor(string from, string neighbor, ref int subStep)
     {
         _parent[neighbor] = from;
-        RecordSetParent(from, neighbor, ref subStep);
-
         _queue.Enqueue(neighbor);
-        RecordEnqueue(neighbor, ref subStep);
+
+        RecordStep($"{_step}.{subStep++}",
+            pseudo: $"Thêm {neighbor} vào Q, Pre[{neighbor}] = {from}",
+            explain: $"Đỉnh '{neighbor}' chưa được duyệt nên được thêm vào hàng đợi Q. " +
+                    $"Đồng thời gán Pre[{neighbor}] = {from} để lưu đường đi.",
+            highlight: new HighlightDto
+            {
+                Nodes = new List<string> { neighbor },
+                Edges = new List<string> { $"{from}-{neighbor}" }
+            });
     }
 
-    // ============================================================
-    //  LAYER 2 — STEP RECORDING
-    //  Each RecordXxx() = one pedagogical moment in the animation.
-    //  Pseudo  → short action label shown on screen
-    //  Explain → longer teaching narration for voice / tooltip
-    // ============================================================
+    private void RecordBreak(ref int subStep) =>
+    RecordStep($"{_step}.{subStep++}",
+        pseudo: $"2.3: L đã chứa đủ các đỉnh → dừng",
+        explain: $"Tất cả các đỉnh đã được duyệt, kết thúc thuật toán.");
 
     private void RecordInitialization(string start)
     {
         RecordStep($"{_step}.1",
-            pseudo: $"Close := {{}}  |  Parent[*] := None  |  Enqueue(Open, {start})",
-            explain: $"Bắt đầu khởi tạo thuật toán BFS. " +
-                     $"Tập Close được tạo rỗng để theo dõi những đỉnh đã được lên lịch duyệt. " +
-                     $"Mảng Parent của mọi đỉnh được đặt về None vì chưa biết đỉnh nào dẫn đến đỉnh nào. " +
-                     $"Đỉnh bắt đầu '{start}' được đánh dấu Close và đưa vào Open ngay lập tức — " +
-                     $"đây là quy tắc vàng của BFS: đánh dấu khi ENQUEUE để đảm bảo mỗi đỉnh chỉ vào Open một lần.",
+        pseudo: $"Bước 1: L = [ ], Q = [{start}], Pre[{start}] = None",
+        explain: $"Khởi tạo danh sách L rỗng để lưu các đỉnh đã duyệt. " +
+                 $"Hàng đợi Q ban đầu chứa đỉnh bắt đầu '{start}'. " +
+                 $"Mảng Pre dùng để lưu cha của mỗi đỉnh, ban đầu chưa có.",
             highlight: new HighlightDto { Nodes = new List<string> { start } });
 
         RecordStep($"{_step}.2",
-            pseudo: "H := ∅",
-            explain: "Danh sách cạnh đang xét H được khởi tạo rỗng. " +
-                     "H sẽ được cập nhật mỗi khi ta mở rộng một đỉnh, giúp hiển thị trực quan các cạnh đang được kiểm tra.");
+        pseudo: $"Bước 2: while Q ≠ rỗng",
+        explain: $"Lặp cho đến khi hàng đợi Q rỗng.");
     }
 
     private void RecordDequeue(string node, ref int subStep) =>
         RecordStep($"{_step}.{subStep++}",
-            pseudo: $"Pop '{node}' khỏi Open",
-            explain: $"Ta lấy đỉnh '{node}' ra khỏi đầu hàng đợi Open. " +
-                     $"Open trong BFS hoạt động theo nguyên tắc FIFO (vào trước — ra trước), " +
-                     $"nên đỉnh chờ lâu nhất luôn được xử lý trước. " +
-                     $"Đây là cơ chế khiến BFS duyệt hoàn toàn một lớp trước khi chuyển sang lớp kế tiếp.",
+            pseudo: $"2.1: x = get(Q) = {node}",
+            explain: $"Lấy đỉnh '{node}' ra khỏi đầu hàng đợi Q (FIFO).",
             highlight: new HighlightDto { Nodes = new List<string> { node } });
 
-    // private void RecordProcess(string node, ref int subStep)
-    // {
-    //     var parentEdge = _parent.TryGetValue(node, out var p) && p != "None"
-    //         ? new List<string> { $"{p}-{node}" }
-    //         : new List<string>();
+    private void RecordCheck(string node, ref int subStep) =>
+    RecordStep($"{_step}.{subStep++}",
+        pseudo: $"2.2: nếu {node} ∉ L",
+        explain: $"Kiểm tra xem đỉnh '{node}' đã được duyệt chưa.");
 
-    //     _traversalOrder.Add(node);
+    private void RecordVisit(string node, ref int subStep)
+{
+    var parentEdge = _parent.TryGetValue(node, out var p) && p != "None"
+        ? new List<string> { $"{p}-{node}" }
+        : new List<string>();
 
-    //     RecordStep($"{_step}.{subStep++}",
-    //         pseudo: $"Xử lý '{node}'  →  Thứ tự duyệt: {string.Join(" → ", _traversalOrder)}",
-    //         explain: $"Đỉnh '{node}' được đưa ra để xử lý. " +
-    //                  $"Vì BFS đánh dấu Close lúc enqueue, ta chắc chắn '{node}' chưa từng bị xử lý trước đây. " +
-    //                  $"Ghi nhận '{node}' vào thứ tự duyệt. " +
-    //                  $"Thứ tự hiện tại: {string.Join(" → ", _traversalOrder)}.",
-    //         highlight: new HighlightDto { Nodes = new List<string> { node }, Edges = parentEdge });
-    // }
+    RecordStep($"{_step}.{subStep++}",
+        pseudo: $"Duyệt {node}: thêm {node} vào L",
+        explain: $"Đỉnh '{node}' chưa được duyệt nên thêm vào danh sách L.",
+        highlight: new HighlightDto
+        {
+            Nodes = new List<string> { node },
+            Edges = parentEdge
+        });
+}
 
     private void RecordNeighborList(string node, List<string> neighbors, ref int subStep) =>
-        RecordStep($"{_step}.{subStep++}",
-            pseudo: $"neighbors('{node}') := {{ {string.Join(", ", neighbors)} }}",
-            explain: $"Liệt kê tất cả đỉnh kề của '{node}'. " +
-                     $"Khác với DFS, BFS không cần duyệt theo thứ tự ngược — " +
-                     $"ta xét từng đỉnh theo thứ tự tự nhiên vì Queue FIFO đã đảm bảo " +
-                     $"thứ tự duyệt đúng theo lớp mà không cần bất kỳ thao tác đảo ngược nào.",
-            highlight: new HighlightDto
-            {
-                Nodes = neighbors,
-                Edges = _activeEdges.Select(e => $"{e.From}-{e.To}").ToList()
-            });
+    RecordStep($"{_step}.{subStep++}",
+        pseudo: $"Xét các đỉnh y kề {node} chưa duyệt",
+        explain: $"Xét các đỉnh kề của '{node}' để đưa vào hàng đợi Q.",
+        highlight: new HighlightDto
+        {
+            Nodes = neighbors,
+            Edges = _activeEdges.Select(e => $"{e.From}-{e.To}").ToList()
+        });
 
     private void RecordConsiderNeighbor(string from, string neighbor, ref int subStep) =>
         RecordStep($"{_step}.{subStep++}",
             pseudo: $"Xét đỉnh kề '{neighbor}' của '{from}'",
-            explain: $"Đang kiểm tra đỉnh kề '{neighbor}'. " +
-                     $"Ta cần xác định '{neighbor}' đã có trong Close chưa — " +
-                     $"nếu chưa, ta sẽ lập tức đánh dấu Close và đưa vào Open để duyệt ở lớp tiếp theo.",
+        explain: $"Kiểm tra đỉnh '{neighbor}' đã được duyệt hay chưa.",
             highlight: new HighlightDto
             {
                 Nodes = new List<string> { neighbor },
@@ -279,11 +243,8 @@ public class BfsService
 
     private void RecordSkipAlreadyVisited(string neighbor, ref int subStep) =>
         RecordStep($"{_step}.{subStep++}",
-            pseudo: $"'{neighbor}' ∈ Close → Bỏ qua",
-            explain: $"Đỉnh '{neighbor}' đã được đánh dấu Close — " +
-                     $"nghĩa là nó đã được enqueue trước đó (đang chờ trong Open hoặc đã xử lý xong). " +
-                     $"Nhờ quy tắc đánh dấu khi enqueue, BFS đảm bảo không đỉnh nào bị enqueue hai lần. " +
-                     $"Bỏ qua '{neighbor}' và chuyển sang đỉnh kề tiếp theo.",
+            pseudo: $"'{neighbor}' ∈ L → Bỏ qua",
+            explain: $"Đỉnh '{neighbor}' đã được duyệt nên không thêm lại vào Q.",
             highlight: new HighlightDto { Nodes = new List<string> { neighbor } });
 
     private void RecordSetParent(string from, string neighbor, ref int subStep) =>
@@ -355,13 +316,8 @@ public class BfsService
     }
     private void RecordFinalStep() =>
         RecordStep($"{_step + 1}",
-            pseudo: $"Thứ tự duyệt BFS: {string.Join(" → ", _traversalOrder)}",
-            explain: "Thuật toán BFS đã hoàn tất. " +
-                     "Tất cả các đỉnh có thể tiếp cận từ đỉnh bắt đầu đã được duyệt theo từng lớp. " +
-                     "Thứ tự hiển thị phản ánh đúng cấu trúc lớp của đồ thị: " +
-                     "đỉnh nguồn ở lớp 0, các đỉnh kề trực tiếp ở lớp 1, các đỉnh cách 2 bước ở lớp 2, và tiếp tục. " +
-                     "Đây là đặc trưng cốt lõi phân biệt BFS với DFS: " +
-                     "BFS khám phá theo chiều rộng từng lớp một, còn DFS lao thẳng vào chiều sâu.",
+            pseudo: $"Bước 3: Xuất danh sách L = [{string.Join(", ", _traversalOrder)}]",
+            explain: $"Thuật toán BFS hoàn tất. Danh sách L là thứ tự duyệt theo chiều rộng.",
             highlight: new HighlightDto
             {
                 Nodes = _visited.ToList(),

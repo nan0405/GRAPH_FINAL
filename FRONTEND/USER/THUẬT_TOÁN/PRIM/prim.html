@@ -131,10 +131,10 @@
                     <h3>Trạng thái</h3>
 
                     <div id="stateT" class="state-item">T = {}</div>
-                    <div id="stateQ" class="state-item">Q = {}</div>
-                    <div id="stateH" class="state-item">H = {}</div>
+                    <div id="stateQ" class="state-item">Close = {}</div>
+                    <!-- <div id="stateH" class="state-item">H = {}</div>
                     <div id="dist-state" class="state-item">Dist = {}</div>
-                    <div id="pre-state" class="state-item">Pre = {}</div>
+                    <div id="pre-state" class="state-item">Pre = {}</div> -->
                 </div>
             </div>
 
@@ -142,17 +142,16 @@
             <div id="pseudocode-panel">
                 <h3>PSEUDOCODE – PRIM</h3>
                 <pre>
-                <span data-pc="init">Bước 1: Khởi tạo</span>
-                <span data-pc="init-dist">1.1 Dist[v] = ∞, Pre[v] = None với mọi v</span>
-                <span data-pc="init-start">1.2 Dist[start] = 0, Q = {start}</span>
-                <span data-pc="loop">Bước 2: Vòng lặp (Q không rỗng):</span>
-                <span data-pc="pick-min">  2.1. Chọn t ∈ Q có Dist[t] nhỏ nhất</span>
-                <span data-pc="add-tree">  2.2. Thêm t vào cây khung (T)</span>
-                <span data-pc="for">  2.3. Xét mỗi đỉnh v kề với t và v ∉ T:</span>
-                <span data-pc="if-update">    2.3.1. Nếu w(t, v) < Dist[v]:</span>
-                <span data-pc="update-dist">       • Dist[v] = w(t, v)</span>
-                <span data-pc="update-pre">       • Pre[v] = t, thêm v vào Q</span>
-                <span data-pc="end">Bước 3: Kết thúc khi Q rỗng.</span>
+            <span data-pc="init">Bước 1: Khởi tạo T = {}, Close = {start}</span>
+            <span data-pc="loop">Bước 2: while Close ≠ Vertices do</span>
+            {
+                <span data-pc="create-t1">2.1. Tạo tập cạnh T1 gồm các cạnh có một đỉnh thuộc Close và một đỉnh chưa thuộc Close</span>
+                <span data-pc="pick-min">2.2. Chọn cạnh (u, v) ∈ T1 có trọng số nhỏ nhất và không tạo chu trình</span>
+                <span data-pc="add-tree">2.3. Đưa cạnh (u, v) vào cây T</span>
+                <span data-pc="add-close">2.4. Thêm đỉnh mới vào Close</span>
+                <span data-pc="remove-edge">2.5. Loại cạnh (u, v) khỏi T1</span>
+            }
+            <span data-pc="end">Bước 3: Xuất cây T và tổng trọng số</span>
             </pre>
             </div>
 

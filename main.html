@@ -31,6 +31,10 @@
                 <a class="nav-link" data-section="visualize">Minh họa</a>
                 <a class="nav-link" data-section="games">Trò chơi</a>
                 <a class="nav-link" data-section="chat">Truy vấn AI</a>
+
+                <button class="btn-login" id="btn-register">
+                    Đăng ký / Đăng nhập
+                </button>
                 <!-- <a class="nav-link" data-section="help">Trợ giúp</a>
                 <a class="nav-link" data-section="profile">Tôi</a> -->
             </nav>
@@ -252,24 +256,13 @@
                         <h3>Dijkstra</h3>
                         <p>Tìm đường đi ngắn nhất từ một đỉnh nguồn, dùng hàng đợi ưu tiên.</p>
                         <button class="btn-algo-demo"
-                            onclick="window.location.href='./USER/THUẬT_TOÁN/DIJKSTRA/dijktra.html'">
+                            onclick="window.location.href='./FRONTEND/USER/THUẬT_TOÁN/DIJKSTRA/dijktra.html'">
                             ▶ Xem minh họa
                         </button>
                     </div>
                 </div>
 
-                <div class="algo-card-item" data-algo="bellman">
-                    <div class="algo-card-glow"></div>
-                    <div class="algo-card-inner">
-                        <!-- <div class="algo-badge complexity">O(V·E)</div> -->
-                        <div class="algo-thumb">
-                            <canvas class="algo-preview-canvas" width="200" height="120" data-algo="bellman"></canvas>
-                        </div>
-                        <h3>Bellman-Ford</h3>
-                        <p>Tìm đường đi ngắn nhất, xử lý được cạnh âm và phát hiện chu trình âm.</p>
-                        <button class="btn-algo-demo">▶ Xem minh họa</button>
-                    </div>
-                </div>
+
 
                 <div class="algo-card-item" data-algo="prim">
                     <div class="algo-card-glow"></div>
@@ -280,7 +273,8 @@
                         </div>
                         <h3>Prim</h3>
                         <p>Xây dựng cây khung nhỏ nhất bằng cách mở rộng từ một đỉnh bất kỳ.</p>
-                        <button class="btn-algo-demo" onclick="window.location.href='./USER/THUẬT_TOÁN/PRIM/prim.html'">
+                        <button class="btn-algo-demo"
+                            onclick="window.location.href='./FRONTEND/USER/THUẬT_TOÁN/PRIM/prim.html'">
                             ▶ Xem minh họa
                         </button>
                     </div>
@@ -296,7 +290,7 @@
                         <h3>Kruskal</h3>
                         <p>Xây dựng MST bằng cách chọn cạnh có trọng số nhỏ nhất không tạo chu trình.</p>
                         <button class="btn-algo-demo"
-                            onclick="window.location.href='./USER/THUẬT_TOÁN/KRUSKAL/kruskal.html'">
+                            onclick="window.location.href='./FRONTEND/USER/THUẬT_TOÁN/KRUSKAL/kruskal.html'">
                             ▶ Xem minh họa
                         </button>
                     </div>
@@ -311,7 +305,8 @@
                         </div>
                         <h3>DFS</h3>
                         <p>Duyệt đồ thị theo chiều sâu, ứng dụng rộng trong topo sort và kiểm tra liên thông.</p>
-                        <button class="btn-algo-demo" onclick="window.location.href='./USER/THUẬT_TOÁN/DFS/dfs.html'">
+                        <button class="btn-algo-demo"
+                            onclick="window.location.href='./FRONTEND/USER/THUẬT_TOÁN/DFS/dfs.html'">
                             ▶ Xem minh họa
                         </button>
                     </div>
@@ -326,7 +321,8 @@
                         </div>
                         <h3>BFS</h3>
                         <p>Duyệt đồ thị theo chiều rộng, tìm đường đi ngắn nhất trong đồ thị không trọng số.</p>
-                        <button class="btn-algo-demo" onclick="window.location.href='./USER/THUẬT_TOÁN/BFS/bfs.html'">
+                        <button class="btn-algo-demo"
+                            onclick="window.location.href='./FRONTEND/USER/THUẬT_TOÁN/BFS/bfs.html'">
                             ▶ Xem minh họa
                         </button>
                     </div>
@@ -342,7 +338,7 @@
                         <h3>Euler</h3>
                         <p>Tìm chu trình Euler đi qua mỗi cạnh đúng một lần, thuật toán Fleury.</p>
                         <button class="btn-algo-demo"
-                            onclick="window.location.href='./USER/THUẬT_TOÁN/EULER/euler.html'">
+                            onclick="window.location.href='./FRONTEND/USER/THUẬT_TOÁN/EULER/euler.html'">
                             ▶ Xem minh họa
                         </button>
                     </div>
@@ -358,7 +354,7 @@
                         <h3>Hamilton</h3>
                         <p>Tìm đường đi qua mỗi đỉnh đúng một lần — bài toán NP-complete kinh điển.</p>
                         <button class="btn-algo-demo"
-                            onclick="window.location.href='./USER/THUẬT_TOÁN/HAMILTON/hamilton.html'">
+                            onclick="window.location.href='./FRONTEND/USER/THUẬT_TOÁN/HAMILTON/hamilton.html'">
                             ▶ Xem minh họa
                         </button>
                     </div>
@@ -406,7 +402,7 @@
                     <!-- <div class="game-tags">
                         <span>BFS</span><span>Pathfinding</span>
                     </div> -->
-                    <a href="./USER/GAME/PIXEL JUMP GRAPH QUEST/game.html" class="btn-play" target="_blank">
+                    <a href="./FRONTEND/USER/GAME/PIXEL JUMP GRAPH QUEST/game.html" class="btn-play" target="_blank">
                         🎮 Chơi ngay
                     </a>
                 </div>
@@ -419,7 +415,7 @@
                     <!-- <div class="game-tags">
                         <span>Minimax</span><span>Game Theory</span>
                     </div> -->
-                    <a href="./USER/GAME/CARO/CARO.HTML" class="btn-play" target="_blank">
+                    <a href="./FRONTEND/USER/GAME/CARO/CARO.HTML" class="btn-play" target="_blank">
                         🎮 Chơi ngay
                     </a>
                 </div>
@@ -432,7 +428,7 @@
                     <!-- <div class="game-tags">
                         <span>Dijkstra</span><span>Navigation</span>
                     </div> -->
-                    <a href="./USER/GAME/DUAXE/index.html" class="btn-play" target="_blank">
+                    <a href="./FRONTEND/USER/GAME/DUAXE/index.html" class="btn-play" target="_blank">
                         🎮 Chơi ngay
                     </a>
                 </div>
@@ -753,6 +749,13 @@
     </footer>
 
     <script src="./main.js"></script>
+
+
+    <script>
+        document.getElementById("btn-register").onclick = function () {
+            window.location.href = "./Auth.html";
+        };
+    </script>
 </body>
 
 </html>

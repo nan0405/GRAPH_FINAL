@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AlgoApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0709bd0b074f67962a296f12fffafa47e4ae0df2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+889abb44efcf7b4b4de88e1bace0f3c849ea7b39")]
 [assembly: System.Reflection.AssemblyProductAttribute("AlgoApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AlgoApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

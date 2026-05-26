@@ -52,13 +52,13 @@ public class PrimService
 
         // ===== BƯỚC 1: KHỞI TẠO =====
         AddStep(steps, $"{buoc}.1",
-            "T := ∅",
-            "Khởi tạo tập T rỗng (các đỉnh thuộc cây khung)",
+            $"Bước 1: Khởi tạo T = {{}}, Close = {{{start}}}",
+            $"Khởi tạo cây khung T rỗng và tập Close chứa đỉnh bắt đầu {start}",
             T, Q, H, Dist, Pre);
 
         AddStep(steps, $"{buoc}.2",
-            "For v ∈ V: Dist[v] := ∞; Pre[v] := None",
-            "Khởi tạo trọng số nhỏ nhất và đỉnh cha cho tất cả các đỉnh",
+            "Bước 2: while Close ≠ Vertices do",
+            "Lặp cho đến khi tất cả các đỉnh được đưa vào cây khung",
             T, Q, H, Dist, Pre);
 
         Dist[start] = 0;
@@ -82,29 +82,6 @@ public class PrimService
             string t = Q.OrderBy(x => Dist[x]).First();
             Q.Remove(t);
 
-            AddStep(steps, $"{buoc}.{sub++}",
-                $"t := get(min(Dist[Q])) = {t}",
-                $"Chọn đỉnh {t} có cạnh nối nhỏ nhất vào cây",
-                T, Q, H, Dist, Pre,
-                highlight: new HighlightDto
-                {
-                    Nodes = new List<string> { t }
-                });
-
-            T.Add(t);
-
-            AddStep(steps, $"{buoc}.{sub++}",
-                $"Append(T, {t})",
-                $"Thêm đỉnh {t} vào cây khung",
-                T, Q, H, Dist, Pre,
-                highlight: new HighlightDto
-                {
-                    Edges = Pre[t] != "None"
-                        ? new List<string> { $"{Pre[t]}-{t}" }
-                        : new List<string>()
-                });
-
-            // Lấy các cạnh kề
             var adjEdges = E
                 .Where(e => e.From == t || e.To == t)
                 .Select(e => new Edge
@@ -115,6 +92,51 @@ public class PrimService
                 })
                 .ToList();
 
+            AddStep(steps, $"{buoc}.{sub++}",
+                "2.1 Tạo tập cạnh T1",
+                $"T1 gồm các cạnh có một đỉnh thuộc Close và một đỉnh chưa thuộc Close",
+                T, Q, H, Dist, Pre,
+                highlight: new HighlightDto
+                {
+                    Edges = adjEdges.Select(x => $"{t}-{x.To}").ToList(),
+                    Nodes = adjEdges.Select(x => x.To).ToList()
+                });
+
+            AddStep(steps, $"{buoc}.{sub++}",
+                $"2.2 Chọn cạnh {(Pre[t] == "None" ? $"({t})" : $"({Pre[t]}, {t})")} ∈ T1 có trọng số nhỏ nhất",
+                $"Chọn cạnh có trọng số nhỏ nhất trong T1 để mở rộng cây",
+                T, Q, H, Dist, Pre,
+                highlight: new HighlightDto { Nodes = new List<string> { t } });
+
+            T.Add(t);
+
+            AddStep(steps, $"{buoc}.{sub++}",
+                $"2.3 Đưa cạnh ({Pre[t]}, {t}) vào cây T",
+                $"Đưa cạnh nhỏ nhất nối {t} vào cây khung",
+                T, Q, H, Dist, Pre,
+                highlight: new HighlightDto
+                {
+                    Edges = Pre[t] != "None"
+                        ? new List<string> { $"{Pre[t]}-{t}" }
+                        : new List<string>()
+                });
+
+            AddStep(steps, $"{buoc}.{sub++}",
+                $"2.4 Thêm đỉnh {t} vào Close",
+                $"Đỉnh {t} được đưa vào tập Close",
+                T, Q, H, Dist, Pre,
+                highlight: new HighlightDto
+                {
+                    Nodes = new List<string> { t }
+                });
+
+            AddStep(steps, $"{buoc}.{sub++}",
+                $"2.5 Loại cạnh ({Pre[t]}, {t}) đã chọn khỏi tập xét và không xét lại",
+                $"Cạnh đã chọn sẽ không xét lại trong T1",
+                T, Q, H, Dist, Pre);
+            // Lấy các cạnh kề
+
+
             foreach (var e in adjEdges)
             {
                 string v = e.To;
@@ -124,7 +146,7 @@ public class PrimService
                     continue;
 
                 AddStep(steps, $"{buoc}.{sub++}",
-                    $"Xét cạnh ({t},{v},{w})",
+                    $"Xét cạnh ({t}, {v}) ∈ T1",
                     $"Xét cạnh nối từ {t} đến {v}",
                     T, Q, H, Dist, Pre,
                     highlight: new HighlightDto
@@ -142,7 +164,7 @@ public class PrimService
                         Q.Add(v);
 
                     AddStep(steps, $"{buoc}.{sub++}",
-                        $"Dist[{v}] = {w}; Pre[{v}] = {t}",
+                        $"Cập nhật cạnh tốt hơn cho {v}: Pre[{v}] = {t}",
                         $"Cập nhật cạnh nhỏ nhất nối {v} vào cây",
                         T, Q, H, Dist, Pre,
                         highlight: new HighlightDto
@@ -167,7 +189,7 @@ public class PrimService
         var totalWeight = CalculateMstTotalWeight(Pre, E);
 
         AddStep(steps, $"{buoc + 1}",
-            $"Kết quả: Tổng trọng số MST = {totalWeight}",
+            $"Bước 3: Xuất cây T và tổng trọng số = {totalWeight}",
             $"Tổng trọng số của cây khung nhỏ nhất là {totalWeight}",
             T, Q, H, Dist, Pre,
             highlight: new HighlightDto

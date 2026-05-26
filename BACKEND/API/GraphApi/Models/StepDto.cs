@@ -20,11 +20,12 @@ public class StepDto
     public List<string> AcceptedEdges { get; set; } = new();
 
     public string? VoiceUrl { get; set; }
+    public string? GStep { get; set; }
 }
 public class HighlightDto
 {
     public List<string>? Nodes { get; set; } = new();
     public List<string>? Edges { get; set; } = new();
-    public List<string>? RemovedEdges { get; set; } = new(); 
+    public List<string>? RemovedEdges { get; set; } = new();
     public string Color { get; set; } = "yellow";
 }

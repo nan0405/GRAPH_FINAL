@@ -67,7 +67,7 @@ public class DijkstraService
         }
 
         AddStep(steps, $"{buoc}.2",
-            "For t ∈ V: Prev[t] := None; Dist[t] := ∞; ",
+            "For t ∈ V: Prev[t] := None;",
             "Đặt toàn bộ giá trị khoảng cách của các đỉnh bằng vô cực và giá trị đỉnh trước của các đỉnh thành rỗng",
             T, Q, H, Dist, Pre, start);
 
@@ -76,23 +76,23 @@ public class DijkstraService
 
         Dist[start] = 0;
         AddStep(steps, $"{buoc}.3",
-            $"Dist[{start}] = 0",
-            $"Đặt giá trị khoảng cách của đỉnh {start} bằng không",
+            $"g({start}) = 0",
+            $"Đặt giá trị khoảng cách của đỉnh bắt đầu {start} bằng không",
             T, Q, H, Dist, Pre, start,
             highlight: new HighlightDto { Nodes = new List<string> { start } });
 
         Q.Add(start);
         AddStep(steps, $"{buoc}.4",
             $"Open := ∅; put({start}, Open)",
-            $"Khởi tạo tập mở bằng {{{start}}} là đỉnh đang xét",
+            $"Khởi tạo tập mở bằng đỉnh bắt đầu {{{start}}} là đỉnh đang xét",
             T, Q, H, Dist, Pre, start,
             highlight: new HighlightDto { Nodes = new List<string> { start } });
 
-        H.Clear();
-        AddStep(steps, $"{buoc}.5",
-            "H := ∅",
-            "Khởi tạo danh sách H gồm các cạnh xuất phát từ đỉnh đang xét",
-            T, Q, H, Dist, Pre, start);
+        // H.Clear();
+        // AddStep(steps, $"{buoc}.5",
+        //     "H := ∅",
+        //     "Khởi tạo danh sách H gồm các cạnh xuất phát từ đỉnh đang xét",
+        //     T, Q, H, Dist, Pre, start);
 
         while (Q.Count > 0)
         {
@@ -104,8 +104,8 @@ public class DijkstraService
             Q.Remove(t);
 
             AddStep(steps, $"{buoc}.{buocnho++}",
-                $"t := get(min(Dist[Open])) := {t}",
-                $"Lấy đỉnh {t} ra khỏi mở vì có khoảng cách Dist nhỏ nhất",
+                $"t := get(min(g(Open))) := {t}",
+                $"Lấy đỉnh {t} ra khỏi tập mở vì có khoảng cách đến đỉnh bắt đầu nhỏ nhất",
                 T, Q, H, Dist, Pre, start,
                 highlight: new HighlightDto { Nodes = new List<string> { t } });
 
@@ -125,15 +125,15 @@ public class DijkstraService
                 highlight: new HighlightDto
                 {
                     Nodes = new List<string> { t },
-                    Edges = edgesToHighlight // THÊM DÒNG NÀY: Để frontend biết cạnh nào cần tô xanh
+                    Edges = edgesToHighlight
                 });
 
             if (!string.IsNullOrEmpty(end) && t == end)
             {
                 AddStep(steps,
                     $"{buoc}.{buocnho}",
-                    $"Đã tìm thấy đỉnh đích {end}",
-                    $"Dừng thuật toán vì đã tìm được đường đi ngắn nhất từ {start} đến {end}",
+                    $"Đã tìm thấy đỉnh đích là {end}",
+                    $"Dừng thuật toán vì đã tìm được đường đi ngắn nhất từ đỉnh {start} đến đỉnh {end}",
                     T, Q, H, Dist, Pre, start,
                     highlight: new HighlightDto { Nodes = new List<string> { end } }
                 );
@@ -141,44 +141,37 @@ public class DijkstraService
             }
 
             T.Add(t);
-            // 3. Tìm các lân cận của t (Chỉ lấy các cạnh xuất phát từ t)
             var neighbors = adj[t].ToList();
             H.Clear();
 
             foreach (var nb in neighbors)
             {
-                // Chỉ thêm vào danh sách xét nếu đỉnh đích chưa bị chốt (không nằm trong T)
                 if (!T.Contains(nb.To))
                 {
                     H.Add(new Edge { From = t, To = nb.To, Weight = (int)nb.W });
                 }
             }
 
-            // CẬP NHẬT ĐOẠN NÀY:
             AddStep(steps, $"{buoc}.{buocnho++}",
-                $"Xét các lân cận của {t}",
-                $"Tìm các cạnh xuất phát từ {t} để kiểm tra việc cập nhật khoảng cách",
+                $"Xét các đỉnh kề của {t}",
+                $"Tìm các đỉnh xuất phát từ {t} để xét và cập nhật khoảng cách",
                 T, Q, H, Dist, Pre, start,
                 highlight: new HighlightDto
                 {
-                    // Lấy danh sách ID các cạnh để tô vàng cạnh
                     Edges = H.Select(e => $"{e.From}-{e.To}").ToList(),
-                    // Lấy danh sách ID các đỉnh đích để tô vàng đỉnh
                     Nodes = H.Select(e => e.To).ToList()
                 });
-            // 4. Duyệt từng lân cận v
             foreach (var e in H.ToList())
             {
                 string u = e.From;
                 string v = e.To;
                 double w = e.Weight;
 
-                // Nếu v đã chốt (trong T) thì bỏ qua
                 if (T.Contains(v)) continue;
 
                 AddStep(steps, $"{buoc}.{buocnho++}",
                     $"Xét đỉnh {v}",
-                    $"Kiểm tra chi phí đi từ {start} qua {u} đến {v}",
+                    $"Kiểm tra khoảng cách đi từ đỉnh {start} qua {u} đến {v}",
                     T, Q, H, Dist, Pre, start,
                     highlight: new HighlightDto
                     {
@@ -192,11 +185,8 @@ public class DijkstraService
 
                 if (alt < dv)
                 {
-                    // CẬP NHẬT KHOẢNG CÁCH
                     Dist[v] = alt;
                     Pre[v] = u;
-
-                    // CHỈ THÊM VÀO Q KHI ĐƯỢC CẬP NHẬT (Theo ý bạn)
                     if (!Q.Contains(v))
                     {
                         Q.Add(v);
@@ -208,18 +198,19 @@ public class DijkstraService
                     }
 
                     AddStep(steps, $"{buoc}.{buocnho++}",
-                        $"Dist[{v}] = {alt}",
+                        $"g({v}) = {alt}",
                         $"Cập nhật khoảng cách mới cho {v} là {alt} (qua {u})",
                         T, Q, H, Dist, Pre, start,
                         highlight: new HighlightDto
                         {
                             Edges = new List<string> { $"{u}-{v}" },
                             Nodes = new List<string> { v }
-                        });
+                        },
+                        gStep: $"g({v}) = {alt}");
 
                     AddStep(steps, $"{buoc}.{buocnho++}",
                         $"Prev[{v}] = {u}",
-                        $"Ghi nhận đỉnh trước của {v} là {u}",
+                        $"Ghi nhận đỉnh kề trước của {v} là {u}",
                         T, Q, H, Dist, Pre, start,
                         highlight: new HighlightDto { Nodes = new List<string> { v } });
                 }
@@ -227,14 +218,13 @@ public class DijkstraService
                 {
                     AddStep(steps, $"{buoc}.{buocnho++}",
 
-              $"Dist[{v}] ≤ Dist[{u}] + {w}",
-                        $"Không cập nhật vì đường đi hiện tại đến {v} đã tối ưu hơn",
+              $"g({v}) ≤ g({u}) + {w}",
+                        $"Không cập nhật khoảng cách mới vì đường đi hiện tại đến {v} tối ưu hơn",
                         T, Q, H, Dist, Pre, start,
                         highlight: null);
                 }
             }
         }
-        // ... (Các phần còn lại giữ nguyên)
         if (T.Count == V.Count)
         {
             AddStep(steps, $"{buoc}.1",
@@ -268,7 +258,7 @@ public class DijkstraService
                     steps,
                     $"{buoc + 1}",
                     $"Kết quả: {pathStr} ({cost})",
-                    $"Đường đi ngắn nhất từ {start} đến {end} là {pathStr} với tổng trọng số {cost}",
+                    $"Đường đi ngắn nhất từ {start} đến {end} là {pathStr} với tổng trọng số bằng {cost}",
                     T, Q, H, Dist, Pre, start,
                     highlight: new HighlightDto
                     {
@@ -368,7 +358,9 @@ public class DijkstraService
         string start,
         HighlightDto? highlight = null,
         List<string>? acceptedNodes = null,
-        List<string>? acceptedEdges = null)
+        List<string>? acceptedEdges = null,
+        string? gStep = null)
+
     {
 
         var dto = new StepDto
@@ -381,8 +373,10 @@ public class DijkstraService
             Highlight = highlight ?? new HighlightDto(),
             AcceptedNodes = acceptedNodes ?? BuildAcceptedNodes(Pre, start),
             AcceptedEdges = acceptedEdges ?? BuildAcceptedEdges(Pre),
+            GStep = gStep,
             StateT = PrintSet(T),
-            StateQ = PrintList(Q),
+            // StateQ = FormatSet(Q),
+            StateQ = FormatOpenWithDist(Q, Dist),
             StateH = PrintEdgeList(H),
             StateDist = PrintDict(Dist),
             StatePre = PrintPre(Pre)
@@ -421,13 +415,10 @@ public class DijkstraService
     private string PrintDict(Dictionary<string, double> dict)
     {
         return string.Join(", ", dict.Select(kv =>
-            $"{kv.Key}:{(double.IsInfinity(kv.Value) ? "∞" : kv.Value.ToString())}"));
+            $"({kv.Key}, {(double.IsInfinity(kv.Value) ? "∞" : kv.Value.ToString())})"));
     }
 
-    private string PrintPre(Dictionary<string, string> dict)
-    {
-        return string.Join(", ", dict.Select(kv => $"{kv.Key}:{kv.Value}"));
-    }
+
 
     private string PrintSet(HashSet<string> set)
     {
@@ -436,8 +427,36 @@ public class DijkstraService
 
     private string PrintList(List<string> list)
     {
-        return "[" + string.Join(", ", list) + "]";
+        return "{" + string.Join("; ", list) + "}";
     }
+
+    // private string FormatSet(IEnumerable<string> items)
+    // {
+    //     var list = items.ToList();
+    //     return list.Count == 0
+    //         ? "{}"
+    //         : "{ " + string.Join(", ", list) + " }";
+    // }
+
+    private string FormatOpenWithDist(IEnumerable<string> Q, Dictionary<string, double> Dist)
+    {
+        var list = Q.ToList();
+
+        if (list.Count == 0) return "{}";
+
+        return "{ " + string.Join(", ", list.Select(v =>
+        {
+            if (!Dist.ContainsKey(v) || double.IsInfinity(Dist[v]))
+                return $"{v}(∞)";
+            return $"({v}, {Dist[v]})";
+        })) + " }";
+    }
+
+    private string PrintPre(Dictionary<string, string> dict)
+    {
+        return "{ " + string.Join(", ", dict.Select(kv => $"{kv.Key}:{kv.Value}")) + " }";
+    }
+
 
     private string PrintEdgeList(List<Edge> list)
     {

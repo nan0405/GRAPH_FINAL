@@ -1,287 +1,701 @@
 <!DOCTYPE html>
-
-<html lang="vi">
-
-
+<html lang="vi" data-theme="dark">
 
 <head>
-
-    <meta charset="UTF-8">
-
-    <title>ALGO Admin System</title>
-
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AlgoViz — Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-
-    <link rel="stylesheet" href="style.css">
-
+    <link rel="stylesheet" href="style.css" />
 </head>
-
-
 
 <body>
 
     <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5" />
+                </svg>
+            </div>
+            <span class="logo-name">Algo<em>Viz</em></span>
+            <span class="logo-badge">Admin</span>
+        </div>
 
-        <div class="logo"><i class="fas fa-brain"></i> <span>ALGO ADMIN</span></div>
-
-        <nav>
-
-            <!-- <div class="nav-item active" onclick="switchTab('dashboard')"><i class="fas fa-chart-line"></i> Thống kê
-
+        <nav class="sidebar-nav">
+            <div class="nav-section">Tổng quan</div>
+            <div class="nav-item active" onclick="switchTab('dashboard',this)">
+                <i class="fas fa-chart-pie"></i> Dashboard
             </div>
 
-            <div class="nav-label">Hệ thống</div>
-
-            <div class="nav-item" onclick="switchTab('users')"><i class="fas fa-user-shield"></i> Người dùng</div>
-
-            <div class="nav-label">Nội dung đào tạo</div>
-
-            <div class="nav-item" onclick="switchTab('theory')"><i class="fas fa-book"></i> Lý thuyết</div> -->
-
-            <div class="nav-item" onclick="switchTab('exercises')"><i class="fas fa-list-check"></i> Bài tập trắc nghiệm
-
+            <div class="nav-section">Hệ thống</div>
+            <div class="nav-item" onclick="switchTab('users',this)">
+                <i class="fas fa-users"></i> Người dùng
+                <span class="nav-badge" id="user-count-badge">—</span>
             </div>
 
-            <div class="nav-item" onclick="switchTab('graphs')"><i class="fas fa-project-diagram"></i> Kho đồ thị</div>
+            <div class="nav-section">Nội dung</div>
+            <div class="nav-item" onclick="switchTab('exercises',this)">
+                <i class="fas fa-list-check"></i> Trắc nghiệm
+            </div>
+            <div class="nav-item" onclick="switchTab('theory',this)">
+                <i class="fas fa-book-open"></i> Lý thuyết
+            </div>
+            <div class="nav-item" onclick="switchTab('graphs',this)">
+                <i class="fas fa-project-diagram"></i> Kho đồ thị
+            </div>
 
+            <div class="nav-section">Trò chơi</div>
+
+            <div class="nav-item" id="nav-game-pixeljump" onclick="toggleGameNav('pixeljump',this)">
+                <i class="fas fa-gamepad"></i> Pixel Jump
+                <span class="nav-badge game-badge">3</span>
+                <i class="fas fa-chevron-down nav-chevron"></i>
+            </div>
+            <div class="nav-sub" id="sub-pixeljump">
+                <div class="nav-sub-item" onclick="switchGameSubTab('pixeljump','overview',this)">
+                    <i class="fas fa-chart-bar"></i> Tổng quan
+                </div>
+                <div class="nav-sub-item" onclick="switchGameSubTab('pixeljump','leaderboard',this)">
+                    <i class="fas fa-trophy"></i> Bảng xếp hạng
+                </div>
+                <div class="nav-sub-item" onclick="switchGameSubTab('pixeljump','settings',this)">
+                    <i class="fas fa-sliders-h"></i> Cài đặt
+                </div>
+            </div>
+
+            <div class="nav-item" id="nav-game-carogame" onclick="toggleGameNav('carogame',this)">
+                <i class="fas fa-chess-board"></i> Cờ Caro
+                <span class="nav-badge game-badge">3</span>
+                <i class="fas fa-chevron-down nav-chevron"></i>
+            </div>
+            <div class="nav-sub" id="sub-carogame">
+                <div class="nav-sub-item" onclick="switchGameSubTab('carogame','overview',this)">
+                    <i class="fas fa-chart-bar"></i> Tổng quan
+                </div>
+                <div class="nav-sub-item" onclick="switchGameSubTab('carogame','leaderboard',this)">
+                    <i class="fas fa-trophy"></i> Bảng xếp hạng
+                </div>
+                <div class="nav-sub-item" onclick="switchGameSubTab('carogame','settings',this)">
+                    <i class="fas fa-sliders-h"></i> Cài đặt
+                </div>
+            </div>
+
+            <div class="nav-item" id="nav-game-racegame" onclick="toggleGameNav('racegame',this)">
+                <i class="fas fa-car"></i> Chạy xe
+                <span class="nav-badge game-badge">3</span>
+                <i class="fas fa-chevron-down nav-chevron"></i>
+            </div>
+            <div class="nav-sub" id="sub-racegame">
+                <div class="nav-sub-item" onclick="switchGameSubTab('racegame','overview',this)">
+                    <i class="fas fa-chart-bar"></i> Tổng quan
+                </div>
+                <div class="nav-sub-item" onclick="switchGameSubTab('racegame','leaderboard',this)">
+                    <i class="fas fa-trophy"></i> Bảng xếp hạng
+                </div>
+                <div class="nav-sub-item" onclick="switchGameSubTab('racegame','settings',this)">
+                    <i class="fas fa-sliders-h"></i> Cài đặt
+                </div>
+            </div>
         </nav>
 
+        <div class="sidebar-footer">
+            <div class="admin-card">
+                <div class="admin-avatar">A</div>
+                <div class="admin-info">
+                    <div class="admin-name">Admin</div>
+                    <div class="admin-role">Super Administrator</div>
+                </div>
+            </div>
+        </div>
     </aside>
 
-
-
-    <main class="main-wrapper">
-
-        <section id="tab-dashboard" class="content-tab active">
-
-            <h2 class="page-title">Tổng quan hệ thống</h2>
-
-            <div class="stats-grid" id="stats-container"></div>
-
-        </section>
-
-
-
-        <section id="tab-users" class="content-tab">
-
-            <div class="header-action">
-
-                <h2>Danh sách người dùng</h2>
-
-                <button class="btn btn-primary">+ Thêm thành viên</button>
-
+    <div class="main-wrapper">
+        <div class="topbar">
+            <div class="topbar-title" id="topbar-title">
+                <i class="fas fa-chart-pie"></i> Dashboard
             </div>
-
-            <div class="data-table-container">
-
-                <table>
-
-                    <thead>
-
-                        <tr>
-
-                            <th>ID</th>
-
-                            <th>Họ tên</th>
-
-                            <th>Email</th>
-
-                            <th>Vai trò</th>
-
-                            <th>Trạng thái</th>
-
-                            <th>Hành động</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody id="user-list"></tbody>
-
-                </table>
-
+            <div class="topbar-spacer"></div>
+            <div class="topbar-actions">
+                <div class="btn-icon" title="Thông báo" style="position:relative">
+                    <i class="fas fa-bell"></i>
+                    <span class="notif-dot"></span>
+                </div>
+                <div class="btn-icon theme-btn" onclick="toggleTheme()" title="Chuyển giao diện">
+                    <span class="icon-sun"><i class="fas fa-sun"></i></span>
+                    <span class="icon-moon"><i class="fas fa-moon"></i></span>
+                </div>
             </div>
+        </div>
 
-        </section>
+        <div class="page-content">
 
-
-
-        <section id="tab-theory" class="content-tab">
-
-            <div class="header-action">
-
-                <h2>Quản lý Lý thuyết</h2>
-
-                <button class="btn btn-primary" onclick="createNewTheory()">+ Thêm bài giảng</button>
-
-            </div>
-
-            <div class="content-list" id="theory-list"></div>
-
-        </section>
-
-
-
-        <section id="tab-exercises" class="content-tab">
-
-            <div class="header-action">
-
-                <h2>Quản lý Bài tập Trắc nghiệm</h2>
-
-                <button class="btn btn-primary" onclick="createNewQuiz()">+ Tạo câu hỏi mới</button>
-
-            </div>
-
-            <div class="content-list" id="exercise-list"></div>
-
-        </section>
-
-
-
-        <section id="tab-graphs" class="content-tab">
-
-            <div class="graph-interface">
-
-                <!-- <div class="graph-sidebar">
-
-                    <div class="sidebar-header">
-
-                        <h3>Đồ thị hiện có</h3>
-
+            <section id="tab-dashboard" class="content-tab active">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h2><i class="fas fa-chart-pie"></i> Dashboard</h2>
+                        <p>Tổng quan hệ thống AlgoViz</p>
                     </div>
-
-                    <div id="graph-items-list" class="list-container"></div>
-
-                </div> -->
-
-                <div class="graph-main">
-
-                    <div class="canvas-header">
-                        <input type="text" id="g-name" placeholder="Tên đồ thị...">
-
-                        <button class="btn btn-primary" onclick="saveGraph()">Lưu lại</button>
-
-                        <button class="btn btn-reset" onclick="resetGraph()">
-                            <i class="fas fa-sync-alt"></i> Reload đồ thị
-                        </button>
-
+                </div>
+                <div class="stats-row">
+                    <div class="stat-card cyan">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-body">
+                            <div class="stat-num" id="dash-users">—</div>
+                            <div class="stat-label">Người dùng</div>
+                            <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> +12% tháng này</div>
+                        </div>
                     </div>
+                    <div class="stat-card blue">
+                        <div class="stat-icon"><i class="fas fa-list-check"></i></div>
+                        <div class="stat-body">
+                            <div class="stat-num" id="dash-quizzes">—</div>
+                            <div class="stat-label">Câu hỏi trắc nghiệm</div>
+                            <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> +3 câu mới</div>
+                        </div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+                        <div class="stat-body">
+                            <div class="stat-num" id="dash-theories">—</div>
+                            <div class="stat-label">Bài lý thuyết</div>
+                            <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> +1 bài mới</div>
+                        </div>
+                    </div>
+                    <div class="stat-card amber">
+                        <div class="stat-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div class="stat-body">
+                            <div class="stat-num">8</div>
+                            <div class="stat-label">Thuật toán</div>
+                            <div class="stat-delta" style="color:var(--text-3)"><i class="fas fa-minus"></i> Ổn định
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-icon"><i class="fas fa-gamepad"></i></div>
+                        <div class="stat-body">
+                            <div class="stat-num">3</div>
+                            <div class="stat-label">Trò chơi</div>
+                            <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> +128 lượt chơi</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-clock"></i> Hoạt động gần đây</div>
+                    </div>
+                    <div style="padding:1rem 1.4rem">
+                        <div id="recent-activity" style="display:flex;flex-direction:column;gap:.6rem"></div>
+                    </div>
+                </div>
+            </section>
 
-                    <div class="canvas-container">
+            <section id="tab-users" class="content-tab">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h2><i class="fas fa-users"></i> Quản lý người dùng</h2>
+                        <p>Danh sách tài khoản trong hệ thống</p>
+                    </div>
+                    <div style="display:flex;gap:.6rem">
+                        <button class="btn btn-secondary" onclick="exportUsers()"><i class="fas fa-download"></i> Xuất
+                            CSV</button>
+                        <button class="btn btn-primary" onclick="openUserModal()"><i class="fas fa-user-plus"></i> Thêm
+                            người dùng</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <i class="fas fa-list"></i> Danh sách
+                            <span id="user-count-text" class="badge badge-cyan" style="margin-left:.4rem">0</span>
+                        </div>
+                        <div class="card-actions">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="user-search" placeholder="Tìm kiếm..." oninput="filterUsers()">
+                            </div>
+                            <select class="form-input form-select btn-sm" id="role-filter" onchange="filterUsers()"
+                                style="width:130px;padding:.42rem .8rem">
+                                <option value="">Tất cả vai trò</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Student">Student</option>
+                                <option value="Teacher">Teacher</option>
+                            </select>
+                            <select class="form-input form-select btn-sm" id="status-filter" onchange="filterUsers()"
+                                style="width:130px;padding:.42rem .8rem">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="Active">Hoạt động</option>
+                                <option value="Inactive">Tạm khóa</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="overflow-x:auto">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Người dùng</th>
+                                    <th>Email</th>
+                                    <th>Vai trò</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
 
+            <section id="tab-exercises" class="content-tab">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h2><i class="fas fa-list-check"></i> Trắc nghiệm</h2>
+                        <p>Quản lý câu hỏi trắc nghiệm thuật toán</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="createNewQuiz()"><i class="fas fa-plus"></i> Câu hỏi
+                        mới</button>
+                </div>
+                <div class="content-list" id="exercise-list">
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-list-check"></i></div>
+                        <div class="empty-title">Chưa có câu hỏi nào</div>
+                        <div class="empty-sub">Nhấn "+ Câu hỏi mới" để thêm</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-theory" class="content-tab">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h2><i class="fas fa-book-open"></i> Lý thuyết</h2>
+                        <p>Quản lý bài giảng lý thuyết thuật toán</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="createNewTheory()"><i class="fas fa-plus"></i> Bài giảng
+                        mới</button>
+                </div>
+                <div class="content-list" id="theory-list">
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-book-open"></i></div>
+                        <div class="empty-title">Chưa có bài giảng nào</div>
+                        <div class="empty-sub">Nhấn "+ Bài giảng mới" để thêm</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-graphs" class="content-tab">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h2><i class="fas fa-project-diagram"></i> Kho đồ thị</h2>
+                        <p>Tạo và lưu trữ đồ thị cho bài tập</p>
+                    </div>
+                </div>
+                <div class="graph-layout">
+                    <div class="graph-toolbar">
+                        <input type="text" id="g-name" class="g-name-input" placeholder="Đặt tên đồ thị...">
+                        <div class="graph-toolbar-sep"></div>
+                        <button class="btn btn-primary" onclick="saveGraph()"><i class="fas fa-save"></i> Lưu</button>
+                        <button class="btn btn-secondary" onclick="resetGraph()"><i class="fas fa-sync-alt"></i>
+                            Reset</button>
+                        <div class="graph-toolbar-sep"></div>
+                        <div class="graph-hint">
+                            <div class="hint-pill"><span>Click</span> thêm đỉnh</div>
+                            <div class="hint-pill"><span>Shift+Kéo</span> nối cạnh</div>
+                            <div class="hint-pill"><span>DblClick</span> xóa đỉnh</div>
+                        </div>
+                    </div>
+                    <div class="canvas-wrap">
                         <svg id="graph-svg"></svg>
-
                     </div>
+                </div>
+            </section>
 
-
-
+            <section id="tab-game-pixeljump" class="content-tab">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h2><i class="fas fa-gamepad"></i> Pixel Jump</h2>
+                        <p>Nhân vật nhảy qua chướng ngại vật — BFS pathfinding</p>
+                    </div>
+                    <div style="display:flex;gap:.6rem">
+                        <button class="btn btn-secondary" onclick="exportGameData('pixeljump')"><i
+                                class="fas fa-download"></i> Xuất dữ liệu</button>
+                        <button class="btn btn-purple" onclick="openGameSettingsModal('pixeljump')"><i
+                                class="fas fa-cog"></i> Cài đặt game</button>
+                    </div>
                 </div>
 
-            </div>
+                <div id="pixeljump-overview" class="game-sub-section">
+                    <div class="stats-row">
+                        <div class="stat-card purple">
+                            <div class="stat-icon"><i class="fas fa-users"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">247</div>
+                                <div class="stat-label">Người chơi</div>
+                                <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> +18 tuần này</div>
+                            </div>
+                        </div>
+                        <div class="stat-card amber">
+                            <div class="stat-icon"><i class="fas fa-play"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">1.2k</div>
+                                <div class="stat-label">Lượt chơi</div>
+                                <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> +84 hôm nay</div>
+                            </div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon"><i class="fas fa-star"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">8,450</div>
+                                <div class="stat-label">Điểm cao nhất</div>
+                                <div class="stat-delta" style="color:var(--text-3)"><i class="fas fa-crown"></i> Nguyễn
+                                    Văn An</div>
+                            </div>
+                        </div>
+                        <div class="stat-card cyan">
+                            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">4:32</div>
+                                <div class="stat-label">Thời gian TB</div>
+                                <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> phút/lượt</div>
+                            </div>
+                        </div>
+                    </div>
 
-        </section>
+                    <div class="game-mgmt-section">
+                        <div class="game-mgmt-header">
+                            <div class="game-mgmt-title"><i class="fas fa-trophy"></i> Bảng xếp hạng</div>
+                            <button class="btn btn-secondary btn-sm" onclick="resetLeaderboard('pixeljump')"><i
+                                    class="fas fa-redo"></i> Đặt lại</button>
+                        </div>
+                        <div class="card">
+                            <div style="overflow-x:auto">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Hạng</th>
+                                            <th>Người chơi</th>
+                                            <th>Điểm số</th>
+                                            <th>Màn cao nhất</th>
+                                            <th>Lượt chơi</th>
+                                            <th>Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pixeljump-leaderboard"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-    </main>
+            <section id="tab-game-carogame" class="content-tab">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h2><i class="fas fa-chess-board"></i> Cờ Caro</h2>
+                        <p>Cờ caro 10x10 vs AI — Minimax + Alpha-Beta pruning</p>
+                    </div>
+                    <div style="display:flex;gap:.6rem">
+                        <button class="btn btn-secondary" onclick="exportGameData('carogame')"><i
+                                class="fas fa-download"></i> Xuất dữ liệu</button>
+                        <button class="btn btn-purple" onclick="openGameSettingsModal('carogame')"><i
+                                class="fas fa-cog"></i> Cài đặt game</button>
+                    </div>
+                </div>
 
+                <div id="carogame-overview" class="game-sub-section">
+                    <div class="stats-row">
+                        <div class="stat-card purple">
+                            <div class="stat-icon"><i class="fas fa-users"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">189</div>
+                                <div class="stat-label">Người chơi</div>
+                                <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> +9 tuần này</div>
+                            </div>
+                        </div>
+                        <div class="stat-card amber">
+                            <div class="stat-icon"><i class="fas fa-chess"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">934</div>
+                                <div class="stat-label">Ván đã chơi</div>
+                                <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> +52 hôm nay</div>
+                            </div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">61%</div>
+                                <div class="stat-label">Tỉ lệ AI thắng</div>
+                                <div class="stat-delta" style="color:var(--text-3)"><i class="fas fa-robot"></i> Độ khó:
+                                    Trung bình</div>
+                            </div>
+                        </div>
+                        <div class="stat-card cyan">
+                            <div class="stat-icon"><i class="fas fa-bolt"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">12ms</div>
+                                <div class="stat-label">Thời gian AI</div>
+                                <div class="stat-delta delta-up"><i class="fas fa-microchip"></i> trung bình/lượt</div>
+                            </div>
+                        </div>
+                    </div>
 
+                    <div class="game-mgmt-section">
+                        <div class="game-mgmt-header">
+                            <div class="game-mgmt-title"><i class="fas fa-trophy"></i> Bảng xếp hạng</div>
+                            <button class="btn btn-secondary btn-sm" onclick="resetLeaderboard('carogame')"><i
+                                    class="fas fa-redo"></i> Đặt lại</button>
+                        </div>
+                        <div class="card">
+                            <div style="overflow-x:auto">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Hạng</th>
+                                            <th>Người chơi</th>
+                                            <th>Thắng</th>
+                                            <th>Thua</th>
+                                            <th>Tỉ lệ thắng</th>
+                                            <th>Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="carogame-leaderboard"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-    <div id="modal-editor" class="modal">
+            <section id="tab-game-racegame" class="content-tab">
+                <div class="page-header">
+                    <div class="page-header-left">
+                        <h2><i class="fas fa-car"></i> Chạy xe</h2>
+                        <p>Điều hướng xe trên bản đồ đồ thị — Dijkstra routing</p>
+                    </div>
+                    <div style="display:flex;gap:.6rem">
+                        <button class="btn btn-secondary" onclick="exportGameData('racegame')"><i
+                                class="fas fa-download"></i> Xuất dữ liệu</button>
+                        <button class="btn btn-purple" onclick="openGameSettingsModal('racegame')"><i
+                                class="fas fa-cog"></i> Cài đặt game</button>
+                    </div>
+                </div>
 
-        <div class="modal-content">
+                <div id="racegame-overview" class="game-sub-section">
+                    <div class="stats-row">
+                        <div class="stat-card purple">
+                            <div class="stat-icon"><i class="fas fa-users"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">312</div>
+                                <div class="stat-label">Người chơi</div>
+                                <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> +27 tuần này</div>
+                            </div>
+                        </div>
+                        <div class="stat-card amber">
+                            <div class="stat-icon"><i class="fas fa-route"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">2.8k</div>
+                                <div class="stat-label">Tuyến đường đã chạy</div>
+                                <div class="stat-delta delta-up"><i class="fas fa-arrow-up"></i> +140 hôm nay</div>
+                            </div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon"><i class="fas fa-medal"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">3:12</div>
+                                <div class="stat-label">Thời gian kỷ lục</div>
+                                <div class="stat-delta" style="color:var(--text-3)"><i class="fas fa-crown"></i> Trần
+                                    Thị Bình</div>
+                            </div>
+                        </div>
+                        <div class="stat-card cyan">
+                            <div class="stat-icon"><i class="fas fa-map-marked-alt"></i></div>
+                            <div class="stat-body">
+                                <div class="stat-num">6</div>
+                                <div class="stat-label">Bản đồ hoạt động</div>
+                                <div class="stat-delta delta-up"><i class="fas fa-plus"></i> +1 bản đồ mới</div>
+                            </div>
+                        </div>
+                    </div>
 
+                    <div class="game-mgmt-section">
+                        <div class="game-mgmt-header">
+                            <div class="game-mgmt-title"><i class="fas fa-trophy"></i> Bảng xếp hạng</div>
+                            <button class="btn btn-secondary btn-sm" onclick="resetLeaderboard('racegame')"><i
+                                    class="fas fa-redo"></i> Đặt lại</button>
+                        </div>
+                        <div class="card">
+                            <div style="overflow-x:auto">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Hạng</th>
+                                            <th>Người chơi</th>
+                                            <th>Thời gian tốt nhất</th>
+                                            <th>Bản đồ</th>
+                                            <th>Lượt chơi</th>
+                                            <th>Hành động</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="racegame-leaderboard"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <div class="modal" id="modal-editor">
+        <div class="modal-box">
             <div class="modal-header">
-
-                <h3 id="modal-title">Soạn thảo</h3>
-
-                <span class="close" onclick="closeModal()">&times;</span>
-
-            </div>
-
-            <div class="form-body">
-
-                <input type="text" id="content-title" class="form-input" placeholder="Tiêu đề...">
-
-                <div id="quiz-options" style="display:none;">
-
-                    <p style="font-size: 0.8rem; color: #666;">Nhập các lựa chọn:</p>
-
-                    <div class="option-row">
-
-                        <input type="radio" name="ans" value="0"> <input type="text" class="opt-text"
-                            placeholder="Đáp án A">
-
-                    </div>
-
-                    <div class="option-row">
-
-                        <input type="radio" name="ans" value="1"> <input type="text" class="opt-text"
-                            placeholder="Đáp án B">
-
-                    </div>
-
-                    <div class="option-row">
-
-                        <input type="radio" name="ans" value="2"> <input type="text" class="opt-text"
-                            placeholder="Đáp án C">
-
-                    </div>
-
+                <div class="modal-title-text">
+                    <i class="fas fa-pen" id="modal-icon"></i>
+                    <span id="modal-title">Soạn thảo</span>
                 </div>
-
+                <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Tiêu đề</label>
+                    <input type="text" id="content-title" class="form-input" placeholder="Nhập tiêu đề...">
+                </div>
+                <div id="quiz-options" style="display:none">
+                    <label class="form-label">Các lựa chọn <span style="color:var(--text-3);font-weight:400">(chọn đáp
+                            án đúng)</span></label>
+                    <div class="options-grid">
+                        <div class="option-row"><input type="radio" name="ans" value="0"><input type="text"
+                                class="opt-text" placeholder="Đáp án A"></div>
+                        <div class="option-row"><input type="radio" name="ans" value="1"><input type="text"
+                                class="opt-text" placeholder="Đáp án B"></div>
+                        <div class="option-row"><input type="radio" name="ans" value="2"><input type="text"
+                                class="opt-text" placeholder="Đáp án C"></div>
+                        <div class="option-row"><input type="radio" name="ans" value="3"><input type="text"
+                                class="opt-text" placeholder="Đáp án D"></div>
+                    </div>
+                    <div class="form-group" style="margin-top:.8rem">
+                        <label class="form-label">Nội dung / Giải thích</label>
+                    </div>
+                </div>
                 <div id="editor-container"></div>
-
             </div>
-
             <div class="modal-footer">
-
-                <button class="btn" onclick="closeModal()">Hủy</button>
-
-                <button class="btn btn-primary" onclick="saveModalData()">Xác nhận Lưu</button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- ===== EDGE WEIGHT OVERLAY ===== -->
-    <div id="edge-weight-overlay" class="edge-overlay">
-        <div class="edge-modal">
-            <h3>Nhập trọng số cạnh</h3>
-            <input type="number" id="edge-weight-input" min="1" step="1" placeholder="Ví dụ: 5" />
-            <div class="edge-actions">
-                <button class="btn-cancel" onclick="cancelEdgeWeight()">Hủy</button>
-                <button class="btn-confirm" onclick="confirmEdgeWeight()">Xác nhận</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+                <button class="btn btn-primary" onclick="saveModalData()"><i class="fas fa-check"></i> Lưu</button>
             </div>
         </div>
     </div>
 
-    <div id="delete-node-overlay" class="overlay">
-        <div class="overlay-box">
-            <h3>⚠️ Xác nhận xóa</h3>
-            <p id="delete-node-text"></p>
+    <div class="modal" id="modal-user">
+        <div class="modal-box" style="max-width:480px">
+            <div class="modal-header">
+                <div class="modal-title-text">
+                    <i class="fas fa-user-plus"></i>
+                    <span id="user-modal-title">Thêm người dùng</span>
+                </div>
+                <button class="modal-close" onclick="closeUserModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+                    <div class="form-group">
+                        <label class="form-label">Họ</label>
+                        <input type="text" id="u-lastname" class="form-input" placeholder="Nguyễn">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tên</label>
+                        <input type="text" id="u-firstname" class="form-input" placeholder="Văn A">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="u-email" class="form-input" placeholder="email@example.com">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+                    <div class="form-group">
+                        <label class="form-label">Vai trò</label>
+                        <select id="u-role" class="form-input form-select">
+                            <option value="Student">Student</option>
+                            <option value="Teacher">Teacher</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Trạng thái</label>
+                        <select id="u-status" class="form-input form-select">
+                            <option value="Active">Hoạt động</option>
+                            <option value="Inactive">Tạm khóa</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mật khẩu <span style="color:var(--text-3);font-weight:400">(để trống nếu
+                            sửa)</span></label>
+                    <input type="password" id="u-password" class="form-input" placeholder="••••••••">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeUserModal()">Hủy</button>
+                <button class="btn btn-primary" onclick="saveUser()"><i class="fas fa-check"></i> Lưu</button>
+            </div>
+        </div>
+    </div>
 
+    <div class="modal" id="modal-game-settings">
+        <div class="modal-box" style="max-width:540px">
+            <div class="modal-header">
+                <div class="modal-title-text">
+                    <i class="fas fa-sliders-h" style="color:#c084fc"></i>
+                    <span id="game-settings-title">Cài đặt trò chơi</span>
+                </div>
+                <button class="modal-close" onclick="closeGameSettingsModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="game-settings-body"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeGameSettingsModal()">Hủy</button>
+                <button class="btn btn-purple" onclick="saveGameSettings()"><i class="fas fa-check"></i> Lưu cài
+                    đặt</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay-backdrop" id="edge-overlay">
+        <div class="overlay-card">
+            <div class="overlay-icon" style="background:rgba(34,211,238,.12);color:#22d3ee">
+                <i class="fas fa-weight-hanging"></i>
+            </div>
+            <div class="overlay-title">Trọng số cạnh</div>
+            <div class="overlay-sub">Nhập trọng số cho cạnh vừa tạo</div>
+            <input type="number" class="weight-input" id="edge-weight-input" min="1" step="1" placeholder="5">
             <div class="overlay-actions">
-                <button class="btn-danger" onclick="confirmDeleteNode()">Xóa</button>
-                <button class="btn-cancel" onclick="closeDeleteNodeOverlay()">Hủy</button>
+                <button class="btn btn-secondary" onclick="cancelEdgeWeight()">Hủy</button>
+                <button class="btn btn-primary" onclick="confirmEdgeWeight()">Xác nhận</button>
             </div>
         </div>
     </div>
 
-
-
-
+    <div class="overlay-backdrop" id="delete-overlay">
+        <div class="overlay-card">
+            <div class="overlay-icon" style="background:rgba(239,68,68,.12);color:#f87171">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <div class="overlay-title">Xác nhận xóa</div>
+            <div class="overlay-sub" id="delete-text">Bạn có chắc chắn muốn xóa?</div>
+            <div class="overlay-actions" style="margin-top:1.3rem">
+                <button class="btn btn-secondary" onclick="closeDeleteOverlay()">Hủy</button>
+                <button class="btn btn-danger" onclick="confirmDelete()"><i class="fas fa-trash-alt"></i> Xóa</button>
+            </div>
+        </div>
+    </div>
 
     <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
-
     <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-
     <script src="logic.js"></script>
-
 </body>
-
-
 
 </html>

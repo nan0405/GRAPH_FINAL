@@ -111,16 +111,28 @@ public class DfsService
         int subStep = 1;
 
         RecordPop(node, ref subStep);
-
+        RecordStep($"{_step}.{subStep++}",
+            pseudo: $"2.2: nếu {node} ∉ L",
+            explain: $"Lấy đỉnh '{node}' ra khỏi Stack để xử lý.");
         if (_visited.Contains(node))
         {
             RecordSkipAlreadyVisited(node, ref subStep);
             return;
         }
 
+
+
         _visited.Add(node);
         _traversalOrder.Add(node);
         RecordVisit(node, ref subStep);
+
+        if (_visited.Count == _parent.Count)
+        {
+            RecordStep($"{_step}.{subStep++}",
+                pseudo: "2.3: L đã chứa đủ các đỉnh → dừng",
+                explain: "Tất cả các đỉnh đã được duyệt, kết thúc thuật toán.");
+            return;
+        }
 
         ExpandNeighbors(node, ref subStep);
     }
@@ -188,10 +200,9 @@ public class DfsService
     private void PushNeighbor(string from, string neighbor, ref int subStep)
     {
         _parent[neighbor] = from;
-        RecordSetParent(from, neighbor, ref subStep);
-
         _stack.Push(neighbor);
-        RecordPush(neighbor, ref subStep);
+
+        RecordSetParent(from, neighbor, ref subStep);
     }
 
     // ============================================================
@@ -204,31 +215,35 @@ public class DfsService
     private void RecordInitialization(string start)
     {
         RecordStep($"{_step}.1",
-            pseudo: $"Close := {{}}  |  Parent[*] := None  |  Push(Open, {start})",
+            pseudo: $"Bước 1: Khởi tạo L = [ ], S = [{start}], Pre[{start}] = None",
             explain: $"Bắt đầu khởi tạo thuật toán DFS. " +
                      $"Tập Close được tạo rỗng để theo dõi những đỉnh đã thăm. " +
                      $"Mảng Parent của mọi đỉnh được đặt về None vì chưa biết đỉnh nào dẫn đến đỉnh nào. " +
                      $"Đỉnh bắt đầu '{start}' được đẩy vào Open — đây sẽ là đỉnh đầu tiên được xử lý.",
             highlight: new HighlightDto { Nodes = new List<string> { start } });
 
+
         RecordStep($"{_step}.2",
-            pseudo: "H := ∅",
-            explain: "Danh sách cạnh đang xét H được khởi tạo rỗng. " +
-                     "H sẽ được cập nhật mỗi khi ta mở rộng một đỉnh, giúp hiển thị trực quan các cạnh đang được kiểm tra.");
+            pseudo: "Bước 2: while S ≠ rỗng do",
+            explain: "Tiếp tục lặp cho đến khi Stack rỗng.");
+        // RecordStep($"{_step}.2",
+        //     pseudo: "H := ∅",
+        //     explain: "Danh sách cạnh đang xét H được khởi tạo rỗng. " +
+        //              "H sẽ được cập nhật mỗi khi ta mở rộng một đỉnh, giúp hiển thị trực quan các cạnh đang được kiểm tra.");
     }
 
     private void RecordPop(string node, ref int subStep) =>
         RecordStep($"{_step}.{subStep++}",
-            pseudo: $"Pop '{node}' khỏi Open",
-            explain: $"Ta lấy đỉnh '{node}' ra khỏi đỉnh ngăn xếp Open. " +
-                     $"Open hoạt động theo nguyên tắc LIFO (vào sau — ra trước), " +
+            pseudo: $"2.1: x = pop(S) = {node}",
+            explain: $"Ta lấy đỉnh '{node}' ra khỏi đỉnh ngăn xếp S. " +
+                     $"S hoạt động theo nguyên tắc LIFO (vào sau — ra trước), " +
                      $"nên đỉnh được thêm gần nhất luôn được xử lý trước. " +
                      $"'{node}' là ứng viên tiếp theo cần kiểm tra.",
             highlight: new HighlightDto { Nodes = new List<string> { node } });
 
     private void RecordSkipAlreadyVisited(string node, ref int subStep) =>
         RecordStep($"{_step}.{subStep++}",
-            pseudo: $"'{node}' ∈ Close → Bỏ qua",
+            pseudo: $"'{node}' ∈ L → Bỏ qua",
             explain: $"Đỉnh '{node}' đã được đánh dấu thăm từ trước. " +
                      $"Trong DFS, mỗi đỉnh chỉ được xử lý đúng một lần — " +
                      $"điều này ngăn vòng lặp vô hạn và đảm bảo độ phức tạp O(V + E). " +
@@ -242,21 +257,15 @@ public class DfsService
             : new List<string>();
 
         RecordStep($"{_step}.{subStep++}",
-            pseudo: $"Close.Add('{node}')",
-            explain: $"Đỉnh '{node}' chưa được thăm, vì vậy ta đánh dấu nó là đã thăm " +
-                     $"và thêm vào danh sách thứ tự duyệt. " +
-                     $"Thứ tự duyệt hiện tại: {string.Join(" → ", _traversalOrder)}. " +
-                     $"Từ bây giờ nếu gặp lại '{node}' trong Open, ta sẽ bỏ qua nó.",
+            pseudo: $"Duyệt {node}: thêm {node} vào L",
+            explain: $"Đỉnh '{node}' chưa được duyệt nên thêm vào danh sách L.",
             highlight: new HighlightDto { Nodes = new List<string> { node }, Edges = parentEdge });
     }
 
     private void RecordNeighborList(string node, List<string> neighbors, ref int subStep) =>
         RecordStep($"{_step}.{subStep++}",
-            pseudo: $"neighbors('{node}') := {{ {string.Join(", ", neighbors)} }}",
-            explain: $"Liệt kê tất cả đỉnh kề của '{node}'. " +
-                     $"Ta sẽ xét từng đỉnh theo thứ tự ngược để khi đẩy vào Open, " +
-                     $"đỉnh đầu tiên trong danh sách sẽ nằm trên cùng và được xử lý trước — " +
-                     $"đảm bảo thứ tự duyệt đúng với DFS truyền thống.",
+            pseudo: $"Xét các đỉnh y kề {node} chưa duyệt",
+            explain: $"Xét các đỉnh kề của '{node}' mà chưa được duyệt để tiếp tục mở rộng tìm kiếm theo chiều sâu.",
             highlight: new HighlightDto
             {
                 Nodes = neighbors,
@@ -266,9 +275,7 @@ public class DfsService
     private void RecordConsiderNeighbor(string from, string neighbor, ref int subStep) =>
         RecordStep($"{_step}.{subStep++}",
             pseudo: $"Xét đỉnh kề '{neighbor}' của '{from}'",
-            explain: $"Đang kiểm tra đỉnh kề '{neighbor}'. " +
-                     $"Ta cần xác định '{neighbor}' thuộc trường hợp nào: " +
-                     $"đã thăm, đã có trong Open, hay chưa xét — để quyết định bước tiếp theo.",
+            explain: $"Đang xét đỉnh kề '{neighbor}' của '{from}'. Nếu chưa duyệt, sẽ thêm vào Stack.",
             highlight: new HighlightDto
             {
                 Nodes = new List<string> { neighbor },
@@ -277,43 +284,44 @@ public class DfsService
 
     private void RecordSkipVisitedNeighbor(string neighbor, ref int subStep) =>
         RecordStep($"{_step}.{subStep++}",
-            pseudo: $"'{neighbor}' ∈ Close → Bỏ qua",
-            explain: $"Đỉnh '{neighbor}' đã được thăm hoàn toàn. " +
-                     $"Không cần đẩy vào Open vì ta sẽ không xử lý nó thêm nữa.",
+            pseudo: $"'{neighbor}' ∈ L → Bỏ qua",
+            explain: $"Đỉnh '{neighbor}' đã được duyệt trước đó nên không cần xét lại. Điều này giúp tránh lặp vô hạn trong đồ thị.",
             highlight: new HighlightDto { Nodes = new List<string> { neighbor } });
 
     private void RecordSkipAlreadyInStack(string neighbor, ref int subStep) =>
         RecordStep($"{_step}.{subStep++}",
-            pseudo: $"'{neighbor}' đã có trong Open → Bỏ qua",
-            explain: $"Đỉnh '{neighbor}' đã được lên lịch để xử lý (đang nằm trong Open). " +
+            pseudo: $"'{neighbor}' đã có trong S → Bỏ qua",
+            explain: $"Đỉnh '{neighbor}' đã được lên lịch để xử lý (đang nằm trong S). " +
                      $"Đẩy thêm một lần nữa sẽ gây duyệt trùng lặp — " +
-                     $"vì vậy ta bỏ qua để giữ Open gọn gàng.",
+                     $"vì vậy ta bỏ qua để giữ S gọn gàng.",
             highlight: new HighlightDto { Nodes = new List<string> { neighbor } });
 
-    private void RecordSetParent(string from, string neighbor, ref int subStep) =>
+    private void RecordSetParent(string from, string neighbor, ref int subStep)
+    {
         RecordStep($"{_step}.{subStep++}",
-            pseudo: $"Parent['{neighbor}'] := '{from}'",
-            explain: $"Ghi nhận '{from}' là đỉnh cha của '{neighbor}'. " +
-                     $"Mảng Parent lưu lại cạnh cây DFS — " +
-                     $"sau khi thuật toán kết thúc, ta có thể dùng nó để truy vết đường đi từ bất kỳ đỉnh nào về đỉnh gốc.",
+            pseudo: $"Thêm {neighbor} vào S, Pre[{neighbor}] = {from}",
+            explain: $"Đỉnh '{neighbor}' chưa được duyệt nên sẽ được thêm vào Stack S để xử lý sau. " +
+                     $"Đồng thời, ta gán Pre[{neighbor}] = {from}, nghĩa là '{from}' là đỉnh cha của '{neighbor}' trong cây DFS. " +
+                     $"Điều này giúp ta truy vết lại đường đi sau khi thuật toán kết thúc.",
             highlight: new HighlightDto
             {
                 Nodes = new List<string> { neighbor },
                 Edges = new List<string> { $"{from}-{neighbor}" }
             });
+    }
 
-    private void RecordPush(string neighbor, ref int subStep) =>
-        RecordStep($"{_step}.{subStep++}",
-            pseudo: $"Push '{neighbor}' vào Open",
-            explain: $"Đẩy '{neighbor}' lên đỉnh Open. " +
-                     $"Do tính chất LIFO, '{neighbor}' sẽ được lấy ra và xử lý " +
-                     $"trước tất cả các đỉnh đã có trong Open — " +
-                     $"đây chính là cơ chế giúp DFS đi sâu vào một nhánh trước khi quay lui.",
-            highlight: new HighlightDto { Nodes = new List<string> { neighbor } });
+    // private void RecordPush(string neighbor, ref int subStep) =>
+    //     RecordStep($"{_step}.{subStep++}",
+    //         pseudo: $"Push '{neighbor}' vào S",
+    //         explain: $"Đẩy '{neighbor}' lên đỉnh S. " +
+    //                  $"Do tính chất LIFO, '{neighbor}' sẽ được lấy ra và xử lý " +
+    //                  $"trước tất cả các đỉnh đã có trong S — " +
+    //                  $"đây chính là cơ chế giúp DFS đi sâu vào một nhánh trước khi quay lui.",
+    //         highlight: new HighlightDto { Nodes = new List<string> { neighbor } });
 
     private void RecordFinalStep() =>
         RecordStep($"{_step + 1}",
-            pseudo: $"Thứ tự duyệt DFS: {string.Join(" → ", _traversalOrder)}",
+            pseudo: $"Bước 3: Xuất danh sách L = [{string.Join(", ", _traversalOrder)}]",
             explain: "Thuật toán DFS đã hoàn tất. " +
                      "Tất cả các đỉnh có thể tiếp cận từ đỉnh bắt đầu đã được duyệt. " +
                      "Thứ tự hiển thị chính là thứ tự mà thuật toán đi sâu trước, " +

@@ -1329,3 +1329,51 @@ body.show-explain #main {
 #footer {
   animation: fadeUp .45s var(--ease) .22s both
 }
+
+
+
+
+
+
+
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+
+.toast {
+  background-color: #d1e7dd;
+  /* Xanh lá pastel nhẹ */
+  color: #0f5132;
+  padding: 12px 24px;
+  border-radius: 12px;
+  border-left: 5px solid #198754;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 10px;
+  font-family: 'Outfit', sans-serif;
+  animation: slideIn 0.5s, fadeOut 0.5s 2.5s forwards;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}

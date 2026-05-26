@@ -668,63 +668,96 @@ async function applyStepVisuals(stepIndex, silent = false) {
   const highlightNodes = (cur.Highlight?.Nodes || []).map(n => n.toLowerCase());
 
 
-  if (!silent && pseudo.includes("t := get(min(Dist")) {
-    highlightNodes.forEach(n => {
-      nodeGroup.selectAll("circle")
-        .filter(d => d.id.toLowerCase() === n)
-        .transition().duration(300)
-        .attr("fill", "#00e676")
-        .attr("stroke", "#00c853")
-        .attr("stroke-width", 6);
-    });
-  }
-
-  if (!silent && pseudo.includes("Xét các lân cận của")) {
-    // 1. Tô vàng các đỉnh lân cận (nếu backend có gửi trong highlightNodes)
-    highlightNodes.forEach(n => {
-      // Chỉ tô màu nếu đỉnh này chưa được chốt (không nằm trong tập Close)
-      if (typeof persistedBlueNodes !== "undefined" && !persistedBlueNodes.has(n.toLowerCase())) {
-        nodeGroup.selectAll("circle")
-          .filter(d => d.id.toLowerCase() === n)
-          .transition().duration(300)
-          .attr("fill", "#ffc107")   // Vàng
-          .attr("stroke", "#b28900")
-          .attr("stroke-width", 6);
-      }
-    });
-
-    // 2. Tô vàng tất cả các cạnh lân cận đang xét
-    highlightEdges.forEach(e => {
-      linkGroup.selectAll("line")
-        .filter(d => sameEdge(d.id, e))
-        .transition().duration(300)
-        .attr("stroke", "#ffc107")   // Vàng
-        .attr("stroke-width", 4);
-      // Làm cạnh dày lên một chút để dễ thấy
-    });
-  }
 
 
-  if (pseudo.includes("neighbors")) {
 
-    const blinkDuration = 200;   // thời gian sáng
-    const gap = 150;             // thời gian giữa sáng và tắt
+  // if (pseudo.includes("neighbors")) {
+
+  //   const blinkDuration = 200;   // thời gian sáng
+  //   const gap = 150;             // thời gian giữa sáng và tắt
+
+  //   function highlightOn() {
+  //     highlightEdges.forEach(edge => {
+  //       const [u, v] = edge.split("-");
+
+  //       linkGroup.selectAll("line")
+  //         .filter(d => sameEdge(d.id, edge))
+  //         .transition()
+  //         .duration(blinkDuration)
+  //         .attr("stroke", "#ffc107")
+  //         .attr("stroke-width", 5);
+
+  //       nodeGroup.selectAll("circle")
+  //         .filter(d => d.id.toLowerCase() === v)
+  //         .transition()
+  //         .duration(blinkDuration)
+  //         .attr("fill", "#ffc107")
+  //         .attr("stroke", "#b28900")
+  //         .attr("stroke-width", 6);
+  //     });
+  //   }
+
+  //   function highlightOff() {
+  //     highlightEdges.forEach(edge => {
+  //       const [u, v] = edge.split("-");
+
+  //       nodeGroup.selectAll("circle")
+  //         .filter(d => d.id.toLowerCase() === v)
+  //         .transition()
+  //         .duration(blinkDuration)
+  //         .attr("fill", "black")
+  //         .attr("stroke", "rgb(230, 190, 138)")
+  //         .attr("stroke-width", 6);
+
+  //       linkGroup.selectAll("line")
+  //         .filter(d => sameEdge(d.id, edge))
+  //         .transition()
+  //         .duration(blinkDuration)
+  //         .attr("stroke", "rgb(153, 153, 153)")
+  //         .attr("stroke-width", 2);
+  //     });
+  //   }
+
+  //   // 🔁 Blink lần 1
+  //   highlightOn();
+
+  //   setTimeout(() => {
+  //     highlightOff();
+
+  //     // 🔁 Blink lần 2
+  //     setTimeout(() => {
+  //       highlightOn();
+
+  //       setTimeout(() => {
+  //         highlightOff();
+  //       }, blinkDuration);
+
+  //     }, gap);
+
+  //   }, blinkDuration + gap);
+  // }
+
+
+  if (pseudo.includes("chưa duyệt")) {
+
+    const blinkDuration = 200;
+    const gap = 150;
 
     function highlightOn() {
       highlightEdges.forEach(edge => {
-        const [u, v] = edge.split("-");
+        const [, v] = edge.split("-");
 
         linkGroup.selectAll("line")
           .filter(d => sameEdge(d.id, edge))
-          .transition()
-          .duration(blinkDuration)
+          .interrupt()
+          .transition().duration(blinkDuration)
           .attr("stroke", "#ffc107")
           .attr("stroke-width", 5);
 
         nodeGroup.selectAll("circle")
           .filter(d => d.id.toLowerCase() === v)
-          .transition()
-          .duration(blinkDuration)
+          .interrupt()
+          .transition().duration(blinkDuration)
           .attr("fill", "#ffc107")
           .attr("stroke", "#b28900")
           .attr("stroke-width", 6);
@@ -733,21 +766,21 @@ async function applyStepVisuals(stepIndex, silent = false) {
 
     function highlightOff() {
       highlightEdges.forEach(edge => {
-        const [u, v] = edge.split("-");
+        const [, v] = edge.split("-");
 
         nodeGroup.selectAll("circle")
           .filter(d => d.id.toLowerCase() === v)
-          .transition()
-          .duration(blinkDuration)
+          .interrupt()
+          .transition().duration(blinkDuration)
           .attr("fill", "black")
-          .attr("stroke", "rgb(230, 190, 138)")
-          .attr("stroke-width", 6);
+          .attr("stroke", "#666")
+          .attr("stroke-width", 2);
 
         linkGroup.selectAll("line")
           .filter(d => sameEdge(d.id, edge))
-          .transition()
-          .duration(blinkDuration)
-          .attr("stroke", "rgb(153, 153, 153)")
+          .interrupt()
+          .transition().duration(blinkDuration)
+          .attr("stroke", "#999")
           .attr("stroke-width", 2);
       });
     }
@@ -760,18 +793,14 @@ async function applyStepVisuals(stepIndex, silent = false) {
 
       // 🔁 Blink lần 2
       setTimeout(() => {
-        highlightOn();
-
-        setTimeout(() => {
-          highlightOff();
-        }, blinkDuration);
-
+        highlightOn(); // ✅ lần cuối giữ luôn, KHÔNG off nữa
       }, gap);
 
     }, blinkDuration + gap);
   }
 
-  if (pseudo.includes("Close.Add(")) {
+  if (pseudo.includes("Duyệt")) {
+
     highlightNodes.forEach(n => {
       const nodeId = n.toLowerCase();
       persistedBlueNodes.add(nodeId);
@@ -779,73 +808,63 @@ async function applyStepVisuals(stepIndex, silent = false) {
       nodeGroup.selectAll("circle")
         .filter(d => d.id.toLowerCase() === nodeId)
         .transition().duration(400)
-        .attr("fill", "#1976d2") // Xanh dương
+        .attr("fill", "#1976d2")
         .attr("stroke", "#0d47a1")
-        .attr("stroke-width", 6)
-        .style("opacity", 1);
+        .attr("stroke-width", 6);
     });
 
-    // 2. Chốt màu xanh cho Cạnh (Cạnh nối từ đỉnh trước đến đỉnh hiện tại)
     highlightEdges.forEach(e => {
-      if (!e || e.toLowerCase().includes("none")) return;
+      if (!e || e.includes("none")) return;
 
-      const edgeId = e.toLowerCase();
-      const [u, v] = edgeId.split("-");
-
-      // Lưu vào danh sách vĩnh viễn để các bước sau không làm mất màu
-      persistedBlueEdges.add(edgeId);
-      persistedBlueEdges.add(`${v}-${u}`); // Lưu cả 2 chiều
+      const [u, v] = e.split("-");
+      persistedBlueEdges.add(e);
+      persistedBlueEdges.add(`${v}-${u}`);
 
       linkGroup.selectAll("line")
-        .filter(d => sameEdge(d.id, edgeId))
+        .filter(d => sameEdge(d.id, e))
         .transition().duration(400)
-        .attr("stroke", "#1565c0") // Xanh dương
-        .attr("stroke-width", 4)
-        .style("opacity", 1);
+        .attr("stroke", "#1565c0")
+        .attr("stroke-width", 4);
     });
   }
 
-  // ================================
-  // 🟢 ENQUEUE → TÔ XANH LÁ
-  // ================================
-  // ================================
-  // 🟢 ENQUEUE → TÔ XANH LÁ NODE + EDGE
-  // ================================
-  if (!silent && pseudo.includes("Enqueue '")) {
+  if (!silent && pseudo.includes("vào Q")) {
 
     highlightEdges.forEach(edgeId => {
-      const [u, v] = edgeId.split("-");
+      const [, v] = edgeId.split("-");
 
-      // 1️⃣ Tô cạnh xanh lá
       linkGroup.selectAll("line")
         .filter(d => sameEdge(d.id, edgeId))
         .transition().duration(300)
         .attr("stroke", "#00e676")
-        .attr("stroke-width", 5)
-        .style("opacity", 1);
+        .attr("stroke-width", 5);
 
-      // 2️⃣ Tô đỉnh con xanh lá
       nodeGroup.selectAll("circle")
         .filter(d => d.id.toLowerCase() === v)
         .transition().duration(300)
         .attr("fill", "#00e676")
         .attr("stroke", "#00c853")
-        .attr("stroke-width", 6)
-        .style("opacity", 1);
+        .attr("stroke-width", 6);
     });
   }
 
-  if (!silent && pseudo.includes("Xét đỉnh")) {
+
+  if (!silent && pseudo.includes("Xét đỉnh kề")) {
     highlightEdges.forEach(e => {
       const [, v] = e.split("-");
+
+      // Tô cạnh vàng
       linkGroup.selectAll("line")
         .filter(d => sameEdge(d.id, e))
+        .interrupt()
         .transition().duration(200)
         .attr("stroke", "#ffc107")
         .attr("stroke-width", 5);
 
+      // Tô node vàng
       nodeGroup.selectAll("circle")
         .filter(d => d.id.toLowerCase() === v)
+        .interrupt()
         .transition().duration(200)
         .attr("fill", "#ffc107")
         .attr("stroke", "#b28900")
@@ -853,64 +872,21 @@ async function applyStepVisuals(stepIndex, silent = false) {
     });
   }
 
-  if (!silent && pseudo.includes("Dist[")) {
-    highlightEdges.forEach(e => {
-      const parts = e.split("-");
-      const v = parts[1].toLowerCase();
+  if (pseudo.includes("Xuất danh sách L")) {
 
-      // Tô xanh lá cho cạnh dẫn đến v
-      linkGroup.selectAll("line")
-        .filter(d => sameEdge(d.id, e))
-        .transition().duration(300)
-        .attr("stroke", "#00e676") // Xanh lá sáng
-        .attr("stroke-width", 5);
-
-      // Tô xanh lá cho đỉnh v
-      nodeGroup.selectAll("circle")
-        .filter(d => d.id.toLowerCase() === v)
-        .transition().duration(300)
-        .attr("fill", "#00e676")
-        .attr("stroke", "#00c853")
-        .attr("stroke-width", 6);
-    });
-  }
-
-
-  if (!silent && pseudo.includes("Không cập nhật")) {
-    highlightEdges.forEach(e => {
-      const [a, b] = e.split("-");
-      linkGroup.selectAll("line")
-        .filter(d => sameEdge(d.id, e))
-        .transition().duration(200)
-        .attr("stroke", "#999")
-        .attr("stroke-width", 2);
-
-      nodeGroup.selectAll("circle")
-        .filter(d => [a, b].includes(d.id.toLowerCase()))
-        .transition().duration(200)
-        .attr("fill", "#999")
-        .attr("stroke", "#777");
-    });
-  }
-
-  if (pseudo.includes("Kết quả:")) {
-    // 1. Ẩn tất cả để chuẩn bị hiệu ứng
     linkGroup.selectAll("line").style("opacity", 0);
     nodeGroup.selectAll("circle").style("opacity", 0);
 
-    // Ẩn tất cả trọng số và đưa về màu trắng (hoặc màu bạn muốn)
-    // Lưu ý: Kiểm tra lại tên biến là textGroup hay weightGroup theo file của bạn
-    const targetWeightGroup = typeof weightGroup !== 'undefined' ? weightGroup : textGroup;
+    const targetWeightGroup =
+      typeof weightGroup !== 'undefined' ? weightGroup : textGroup;
 
     targetWeightGroup.selectAll("text")
       .style("opacity", 0)
-      .attr("fill", "#ffffff") // Chuyển trọng số về màu trắng
-      .style("stroke", "none"); // Đảm bảo không bị hiệu ứng stroke làm nhòe chữ
+      .attr("fill", "#ffffff")
+      .style("stroke", "none");
 
-    // 2. Hiện Cạnh và Trọng số cùng lúc
     Array.from(persistedBlueEdges).forEach((edgeId, i) => {
       setTimeout(() => {
-        // Hiện cạnh xanh
         linkGroup.selectAll("line")
           .filter(d => sameEdge(d.id, edgeId))
           .transition().duration(300)
@@ -918,7 +894,6 @@ async function applyStepVisuals(stepIndex, silent = false) {
           .attr("stroke", "#1565c0")
           .attr("stroke-width", 4);
 
-        // Hiện trọng số tương ứng của cạnh đó
         targetWeightGroup.selectAll("text")
           .filter(d => sameEdge(d.id, edgeId))
           .transition().duration(300)
@@ -927,7 +902,6 @@ async function applyStepVisuals(stepIndex, silent = false) {
       }, i * 150);
     });
 
-    // 3. Hiện các Node trên đường đi
     Array.from(persistedBlueNodes).forEach((nodeId, i) => {
       setTimeout(() => {
         nodeGroup.selectAll("circle")
@@ -940,6 +914,7 @@ async function applyStepVisuals(stepIndex, silent = false) {
       }, i * 150);
     });
   }
+
 
   updateStateDisplay(cur);
   highlightPseudocode(cur);
@@ -1165,13 +1140,13 @@ function updateStateDisplay(step) {
   if (!step) return;
 
   document.getElementById("stateT").innerHTML =
-    "Close = " + colorizeStateText(step.StateT || "{}");
+    "L = " + colorizeStateText(step.StateT || "{}");
 
   document.getElementById("stateQ").innerHTML =
-    "Open = " + colorizeStateText(step.StateQ || "{}");
+    "Q = " + colorizeStateText(step.StateQ || "{}");
 
-  document.getElementById("stateH").innerHTML =
-    "H = " + colorizeStateText(step.StateH || "[]");
+  // document.getElementById("stateH").innerHTML =
+  //   "H = " + colorizeStateText(step.StateH || "[]");
 
   syncStateColors();
 }
@@ -1835,28 +1810,34 @@ const STEP_TO_PSEUDO = [
   // =========================
   // BƯỚC 1 – KHỞI TẠO
   // =========================
-  { match: "Close :=", key: "init-open" },
-  { match: "Enqueue(Open", key: "init-open" },
+  { match: "Bước 1: L =", key: "init-open" },
+  { match: "Q =", key: "init-open" },
 
   // =========================
-  // LẤY ĐỈNH RA KHỎI OPEN
+  // VÒNG LẶP
   // =========================
-  { match: "Pop", key: "pop" },
+  { match: "while Q ≠ rỗng", key: "loop" },
 
   // =========================
-  // THÊM VÀO CLOSE (mark when dequeue)
+  // LẤY ĐỈNH (DEQUEUE)
   // =========================
-  { match: "Close.Add", key: "add-close" },
+  { match: "get(Q)", key: "pop" },
 
   // =========================
-  // KIỂM TRA ĐÃ THĂM
+  // KIỂM TRA CHƯA THUỘC L
   // =========================
-  { match: "∈ Close → Bỏ qua", key: "check" },
+  { match: "∉ L", key: "check" },
+
+  // =========================
+  // THÊM VÀO L (VISIT)
+  // =========================
+  { match: "Duyệt", key: "add-close" },
+  { match: "vào L", key: "add-close" },
 
   // =========================
   // DANH SÁCH KỀ
   // =========================
-  { match: "neighbors(", key: "neighbors" },
+  { match: "kề", key: "neighbors" },
 
   // =========================
   // XÉT TỪNG ĐỈNH KỀ
@@ -1864,14 +1845,20 @@ const STEP_TO_PSEUDO = [
   { match: "Xét đỉnh kề", key: "neighbors" },
 
   // =========================
-  // ENQUEUE VÀO OPEN (FIFO)
+  // THÊM VÀO Q (ENQUEUE)
   // =========================
-  { match: "Enqueue '", key: "push" },
+  { match: "Thêm", key: "push" },
+  { match: "vào Q", key: "push" },
+
+  // =========================
+  // BREAK
+  // =========================
+  { match: "đã chứa đủ", key: "break" },
 
   // =========================
   // KẾT QUẢ CUỐI
   // =========================
-  { match: "Thứ tự duyệt BFS", key: "result" }
+  { match: "Xuất danh sách L", key: "result" }
 
 ];
 

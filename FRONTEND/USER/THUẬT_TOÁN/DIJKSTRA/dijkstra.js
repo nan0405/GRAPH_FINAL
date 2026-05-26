@@ -1012,52 +1012,112 @@ async function applyStepVisuals(stepIndex, silent = false) {
     });
   }
 
+  // if (pseudo.includes("Kết quả:")) {
+  //   // 1. Ẩn tất cả để chuẩn bị hiệu ứng
+  //   linkGroup.selectAll("line").style("opacity", 0);
+  //   nodeGroup.selectAll("circle").style("opacity", 0);
+
+  //   // Ẩn tất cả trọng số và đưa về màu trắng (hoặc màu bạn muốn)
+  //   // Lưu ý: Kiểm tra lại tên biến là textGroup hay weightGroup theo file của bạn
+  //   const targetWeightGroup = typeof weightGroup !== 'undefined' ? weightGroup : textGroup;
+
+  //   targetWeightGroup.selectAll("text")
+  //     .style("opacity", 0)
+  //     .attr("fill", "#ffffff") // Chuyển trọng số về màu trắng
+  //     .style("stroke", "none"); // Đảm bảo không bị hiệu ứng stroke làm nhòe chữ
+
+  //   // 2. Hiện Cạnh và Trọng số cùng lúc
+  //   Array.from(persistedBlueEdges).forEach((edgeId, i) => {
+  //     setTimeout(() => {
+  //       // Hiện cạnh xanh
+  //       linkGroup.selectAll("line")
+  //         .filter(d => sameEdge(d.id, edgeId))
+  //         .transition().duration(300)
+  //         .style("opacity", 1)
+  //         .attr("stroke", "#1565c0")
+  //         .attr("stroke-width", 4);
+
+  //       // Hiện trọng số tương ứng của cạnh đó
+  //       targetWeightGroup.selectAll("text")
+  //         .filter(d => sameEdge(d.id, edgeId))
+  //         .transition().duration(300)
+  //         .style("opacity", 1)
+  //         .attr("fill", "#0d47a1");
+  //     }, i * 150);
+  //   });
+
+  //   // 3. Hiện các Node trên đường đi
+  //   Array.from(persistedBlueNodes).forEach((nodeId, i) => {
+  //     setTimeout(() => {
+  //       nodeGroup.selectAll("circle")
+  //         .filter(d => d.id.toLowerCase() === nodeId)
+  //         .transition().duration(300)
+  //         .style("opacity", 1)
+  //         .attr("fill", "#1976d2")
+  //         .attr("stroke", "#0d47a1")
+  //         .attr("stroke-width", 4);
+  //     }, i * 150);
+  //   });
+  // }
+
   if (pseudo.includes("Kết quả:")) {
-    // 1. Ẩn tất cả để chuẩn bị hiệu ứng
+
+    // 1. Ẩn toàn bộ graph
     linkGroup.selectAll("line").style("opacity", 0);
     nodeGroup.selectAll("circle").style("opacity", 0);
 
-    // Ẩn tất cả trọng số và đưa về màu trắng (hoặc màu bạn muốn)
-    // Lưu ý: Kiểm tra lại tên biến là textGroup hay weightGroup theo file của bạn
-    const targetWeightGroup = typeof weightGroup !== 'undefined' ? weightGroup : textGroup;
+    const targetWeightGroup =
+      typeof weightGroup !== 'undefined' ? weightGroup : textGroup;
 
     targetWeightGroup.selectAll("text")
       .style("opacity", 0)
-      .attr("fill", "#ffffff") // Chuyển trọng số về màu trắng
-      .style("stroke", "none"); // Đảm bảo không bị hiệu ứng stroke làm nhòe chữ
+      .attr("fill", "#ffffff")
+      .style("stroke", "none");
 
-    // 2. Hiện Cạnh và Trọng số cùng lúc
-    Array.from(persistedBlueEdges).forEach((edgeId, i) => {
+
+    // LẤY ĐƯỜNG ĐI NGẮN NHẤT THỰC SỰ
+    const pathEdges = cur.AcceptedEdges || [];
+    const pathNodes = cur.AcceptedNodes || [];
+
+
+    // 2. Hiện CẠNH thuộc đường đi ngắn nhất
+    pathEdges.forEach((edgeId, i) => {
       setTimeout(() => {
-        // Hiện cạnh xanh
+
         linkGroup.selectAll("line")
-          .filter(d => sameEdge(d.id, edgeId))
+          .filter(d => sameEdge(d.id, edgeId.toLowerCase()))
           .transition().duration(300)
           .style("opacity", 1)
           .attr("stroke", "#1565c0")
           .attr("stroke-width", 4);
 
-        // Hiện trọng số tương ứng của cạnh đó
         targetWeightGroup.selectAll("text")
-          .filter(d => sameEdge(d.id, edgeId))
+          .filter(d => sameEdge(d.id, edgeId.toLowerCase()))
           .transition().duration(300)
           .style("opacity", 1)
           .attr("fill", "#0d47a1");
-      }, i * 150);
+
+      }, i * 200);
     });
 
-    // 3. Hiện các Node trên đường đi
-    Array.from(persistedBlueNodes).forEach((nodeId, i) => {
+
+    // 3. Hiện NODE thuộc đường đi ngắn nhất
+    pathNodes.forEach((nodeId, i) => {
+
       setTimeout(() => {
+
         nodeGroup.selectAll("circle")
-          .filter(d => d.id.toLowerCase() === nodeId)
+          .filter(d => d.id.toLowerCase() === nodeId.toLowerCase())
           .transition().duration(300)
           .style("opacity", 1)
           .attr("fill", "#1976d2")
           .attr("stroke", "#0d47a1")
           .attr("stroke-width", 4);
-      }, i * 150);
+
+      }, i * 200);
+
     });
+
   }
 
   updateStateDisplay(cur);
@@ -1289,14 +1349,26 @@ function updateStateDisplay(step) {
   document.getElementById("stateQ").innerHTML =
     "Open = " + colorizeStateText(step.StateQ || "{}");
 
-  document.getElementById("stateH").innerHTML =
-    "H = " + colorizeStateText(step.StateH || "[]");
+  // document.getElementById("stateH").innerHTML =
+  //   "H = " + colorizeStateText(step.StateH || "[]");
 
-  document.getElementById("dist-state").innerHTML =
-    "Dist = " + colorizeStateText(step.StateDist || "{}");
+  // document.getElementById("dist-state").innerHTML =
+  //   "g = " + colorizeStateText(step.StateDist || "{}");
+  const distEl = document.getElementById("dist-state");
+
+  // 👉 Nếu là step update g
+  if (step.GStep) {
+    distEl.innerHTML = `<span>
+        ${step.GStep}
+      </span>`;
+  }
+  else {
+    // ❗ FIX: luôn rỗng khi không phải step g
+    distEl.innerHTML = "g()";
+  }
 
   document.getElementById("pre-state").innerHTML =
-    "Pre = " + colorizeStateText(step.StatePre || "{}");
+    "Prev = " + colorizeStateText(step.StatePre || "{}");
 
   syncStateColors();
 }
@@ -1853,9 +1925,9 @@ function renderState(stepData) {
       qState = line.substring(line.indexOf("{"));
     } else if (line.startsWith("H =")) {
       hState = line.substring(line.indexOf("{"));
-    } else if (line.startsWith("Dist =")) {
+    } else if (line.startsWith("g =")) {
       distState = line.substring(line.indexOf("{"));
-    } else if (line.startsWith("Pre =")) {
+    } else if (line.startsWith("Prev =")) {
       preState = line.substring(line.indexOf("{"));
     }
   }
@@ -1867,9 +1939,9 @@ function renderState(stepData) {
 
   setText("stateT", `T = ${tState}`);
   setText("stateQ", `Q = ${qState}`);
-  setText("stateH", `H = ${hState}`);
-  setText("stateDist", `Dist = ${distState}`);
-  setText("statePre", `Pre = ${preState}`);
+  // setText("stateH", `H = ${hState}`);
+  setText("stateDist", `g = ${distState}`);
+  setText("statePre", `Prev = ${preState}`);
 
   setText("pseudo-code", stepData.Pseudo || "");
   setText("explain-text", stepData.Explain || "");
@@ -1953,26 +2025,25 @@ function showNotification(message, type) {
 
 
 const STEP_TO_PSEUDO = [
-  { match: "Open := {", key: "init-open" },
-  { match: "Close := {}", key: "init-close" },
-  { match: "w(v) := ∞", key: "init-dist" },
-  { match: "] := 0", key: "init-start" },
-  { match: "Prev", key: "init-prev" },
+  { match: "Close :=", key: "init-close" },
+  { match: "For t ∈ V", key: "init-prev" },
+  { match: "g(a) = 0", key: "init-start" }, // thay a động nếu cần regex
+  { match: "put(", key: "init-open" },
 
-  { match: "while Open", key: "loop" },
+  { match: "t := get(min(g(Open)))", key: "pick-min" },
+  { match: "Append(Close", key: "add-close" },
+  { match: "Đã tìm thấy đỉnh đích", key: "check-end" },
 
-  { match: "Chọn đỉnh", key: "pick-min" },
-  { match: "loại khỏi Open", key: "move" },
-  { match: "Thêm vào Close", key: "add-close" },
-  { match: "x = z", key: "check-end" },
+  { match: "Xét các đỉnh kề", key: "for" },
+  { match: "Xét đỉnh ", key: "for" },
 
-  { match: "Xét đỉnh kề", key: "for" },
-  { match: "chưa thuộc Close", key: "for" },
+  { match: "Append(Open", key: "if13" },
+  { match: "Prev[", key: "if12" },
+  { match: " = ", key: "if11" }, // bước cập nhật g(v)=...
 
-  { match: "chưa có trong Open", key: "if1" },
-  { match: "Thêm vào Open", key: "if11" },
-  { match: "w[", key: "if12" },
-  { match: "Prev[", key: "if13" },
+  { match: "≤", key: "if1" },
+
+  { match: "Kết quả:", key: "end" }
 ];
 
 function highlightPseudocode(step) {
@@ -2056,7 +2127,7 @@ extractBtn.addEventListener('click', async () => {
     if (result.status === "success") {
       // GỌI HÀM CHUYỂN ĐỔI DỮ LIỆU
       updateGraphFromJSON(result.data);
-      alert("Nhận diện thành công!");
+      showToast("Nhận diện thành công!");
     } else {
       alert("Lỗi: " + result.message);
     }
@@ -2136,7 +2207,7 @@ async function handleExtractText() {
       if (startSelect) startSelect.value = data.start.toLowerCase();
     }
 
-    alert("Phân tích đề bài thành công!");
+    showToast("Phân tích đề bài thành công!");
   } catch (error) {
     console.error(error);
     alert("Có lỗi xảy ra: " + error.message);
@@ -2172,6 +2243,20 @@ function updateGraphFromExtraction(data) {
   }
 }
 
+
+function showToast(message) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerText = message;
+
+  container.appendChild(toast);
+
+  // Tự động xóa sau 3 giây
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}
 
 window.showCreate = showCreate;
 window.addNode = addNode;

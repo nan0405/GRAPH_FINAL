@@ -58,7 +58,7 @@
                 </button>
             </div>
             <div id="loading-status" style="color: #3498db; font-size: 0.8em; margin-top: 5px; display: none;">
-                Processing image...
+                Phân tích ảnh...
             </div>
 
             <!-- Node inputs -->
@@ -230,7 +230,7 @@
                     <h3><i class="fa-solid fa-database"></i>&nbsp;State</h3>
                     <div id="stateT" class="state-item">T = {}</div>
                     <div id="stateQ" class="state-item">Q = {}</div>
-                    <div id="stateH" class="state-item">H = {}</div>
+                    <!-- <div id="stateH" class="state-item">H = {}</div> -->
                     <div id="dist-state" class="state-item">Dist = {}</div>
                     <div id="pre-state" class="state-item">Pre = {}</div>
                 </div>
@@ -243,24 +243,27 @@
                     Pseudocode — Dijkstra
                 </h3>
                 <pre>
-<span data-pc="init-open">1.1  Open ← { s }</span>
-<span data-pc="init-close">1.2  Close ← ∅</span>
-<span data-pc="init-dist">1.3  ∀v ∈ V: w(v) ← ∞</span>
-<span data-pc="init-start">1.4  w(s) ← 0</span>
-<span data-pc="init-prev">1.5  ∀v ∈ V: Prev(v) ← null</span>
-<span data-pc="loop">2.   while Open ≠ ∅ do</span>
-<span data-pc="pick-min">  2.1  x ← argmin w(v), v ∈ Open</span>
-<span data-pc="move">  2.2  Open ← Open \ { x }</span>
-<span data-pc="add-close">  2.3  Close ← Close ∪ { x }</span>
-<span data-pc="check-end">  2.4  if x = z then stop</span>
-<span data-pc="for">  2.5  for each y adj. to x, y ∉ Close do</span>
-<span data-pc="if1">        if y ∉ Open then</span>
-<span data-pc="if11">           Open ← Open ∪ { y }</span>
-<span data-pc="if12">           w(y) ← w(x) + w(x,y)</span>
-<span data-pc="if13">           Prev(y) ← x</span>
-
-<span data-pc="end">3.   return shortest path & cost</span>
-</pre>
+                    <span data-pc="init-start">1.1  Close ← { }</span>
+                    <span data-pc="init-prev">1.2  pre(t) ← "None"</span>
+                    <span data-pc="init-open">1.3  Open ← { a }</span>
+                    <span data-pc="init-close">1.4  Close ← { }</span>
+                    <span data-pc="loop">2.   while Open ≠ { } do</span>
+                    <span data-pc="pick-min">  2.1  Chọn x ∈ Open có g(x) nhỏ nhất</span>
+                    <span data-pc="move">      Open ← Open \ {x}</span>
+                    <span data-pc="add-close">      Close ← Close ∪ {x}</span>
+                    <span data-pc="check-end">  2.2  if x = z then</span>
+                    <span data-pc="end">          Dừng, tìm được đường đi ngắn nhất</span>
+                    <span data-pc="for">  2.3  for each y kề x, y ∉ Close do</span>
+                    <span data-pc="if1">       TH2: if y ∉ Open then</span>
+                    <span data-pc="if11">            g(y) ← g(x)+w(x,y)</span>
+                    <span data-pc="if12">            pre(y) ← x</span>
+                    <span data-pc="if13">            Open ← Open ∪ {y}</span>
+                    <span data-pc="if1">       TH1: if y ∈ Open then</span>
+                    <span data-pc="if11">            if g(x)+w(x,y) &lt; g(y) then</span>
+                    <span data-pc="if12">                g(y) ← g(x)+w(x,y)</span>
+                    <span data-pc="if13">                pre(y) ← x</span>
+                    <span data-pc="end">3.   Từ Close lập đường đi ngắn nhất SP từ a tới z</span>
+                </pre>
             </div><!-- /#pseudocode-panel -->
 
         </div><!-- /#explanation-wrapper -->
@@ -268,6 +271,7 @@
     </div><!-- /#content-wrapper -->
 
     <div id="notification"></div>
+    <div id="toast-container" class="toast-container"></div>
 
     <script src="dijkstra.js"></script>
 </body>
